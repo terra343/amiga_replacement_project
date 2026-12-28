@@ -1,0 +1,30 @@
+# Writes missing from test-output/spralign_plus_replay.tsv (made before prepare_vamiga_trace.rb
+# kept the frame top): spralign.s copper setup, and the lores section's sprite POS/CTL
+# (HSTART $80 + 32k), which sprite DMA fetches near the top of the frame.
+102 0000   # BPLCON1
+104 0024   # BPLCON2: playfield behind the sprites
+106 0020   # BPLCON3: BRDRBLNK
+08e 2c71   # DIWSTRT
+090 2cc1   # DIWSTOP
+180 0444   # COLOR00
+182 0fff   # COLOR01
+1a2 0fff   # COLOR17
+1aa 0fff   # COLOR21
+1b2 0fff   # COLOR25
+1ba 0fff   # COLOR29
+140 3240
+148 3250
+150 3260
+158 3270
+160 3280
+168 3290
+170 32a0
+178 32b0
+142 7400
+14a 7400
+152 7400
+15a 7400
+162 7400
+16a 7400
+172 7400
+17a 7400

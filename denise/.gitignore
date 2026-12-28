@@ -1,3 +1,18 @@
 *.bin
 *.json
 *.txt
+test-output/obj_dir/
+test-output/rtl_spralign_smoke.ppm
+test-output/rtl_spralign_plus_trace.ppm
+test-output/spralign_plus_replay.tsv
+test-output/trace_obj_dir/
+__pycache__/
+*.vvp
+# KiCad local history (each one is its own git repository), Eagle backups, per-user state
+.history/
+*.s#*
+*.kicad_prl
+# 6502.org dissection: local copy only, see README.md for where to get it
+/8373r4_dissection/
+# kept despite *.txt
+!decap/sim/spralign_setup.txt

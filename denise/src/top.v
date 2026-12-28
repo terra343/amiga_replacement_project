@@ -4,7 +4,7 @@
 // See README.md for details
 
 module top(
-    // CSG 8362R8 Denise chip
+    // Denise pins (8362R8 / 8373R4)
     input         M1H,
     input         M0H,
 
@@ -18,7 +18,7 @@ module top(
     output        BURST_n, // Composite colour burst
     output        ZD_n,    // Transparency signal (genlock)
 
-    input         CSYNC_n, // ignored right now
+    input         CSYNC_n, // pin 32: 8373 CBL# (Agnus CSY pin; composite blank with BEAMCON0 CSBLANK)
     input         CDAC_n,
     input         C7M,
     input         CCK,
@@ -45,6 +45,7 @@ module top(
 
   clock clock(
     .c7m(C7M),
+    .cck(CCK),
 
     .c56m(clk_56m),
 
@@ -67,32 +68,23 @@ module top(
   // ================================================
 
   wire [15:0] w_dbo_d;
-  wire        w_dbo_d_en;
+  wire [15:0] w_dbo_d_en;
 
-  // External Capture
-  reg [8:1] rga_cck;
-  reg [15:0] db_cck;
-  always @(posedge C7M) begin
-      if (CCK) rga_cck <= RGA;
-      else     db_cck <= DB;
-  end
+  // The 56 MHz clock is locked to C7M and its phase to CCK (clock.v), so the
+  // bus is synchronous: denise takes RGA and D straight from the pins, once per
+  // CCK, in the middle of the time Agnus holds them.
+  wire  [8:1] w_rga = RGA;
+  wire [15:0] w_dbi = DB;
 
-  // Single real CDC into FPGA domain
-  reg [8:1] rga_sync1, rga_sync2;
-  reg [15:0] db_sync1, db_sync2;
-  always @(posedge clk_56m) begin
-      rga_sync1 <= rga_cck;
-      rga_sync2 <= rga_sync1;
+  // The chip takes CBL# at the rise of C7M; denise reads it seven clocks later
+  reg [6:0] r_cbl = 7'h7f;
+  always @(posedge clk_56m) r_cbl <= {r_cbl[5:0], CSYNC_n};
 
-      db_sync1 <= db_cck;
-      db_sync2 <= db_sync1;
-  end
-
-  wire  [8:1] w_rga = rga_sync2;
-  wire [15:0] w_dbi = db_sync2;
-
-  // Data out does not need CDC
-  assign DB = (w_dbo_d_en) ? w_dbo_d : 16'hz;
+  // Reads: like the chip, drive D only while the CCK pin is low
+  genvar gi;
+  generate for (gi = 0; gi < 16; gi = gi + 1) begin : g_db
+    assign DB[gi] = (w_dbo_d_en[gi] & ~CCK) ? w_dbo_d[gi] : 1'bz;
+  end endgenerate
 
   // Video output (to Amber)
   wire [3:0] w_red;
@@ -130,6 +122,9 @@ module top(
       .m1h(M1H),
       .m1v(M1V),
 
+      // External blank (8373 CBL#, pin 32), used when BPLCON3 EXTBLKEN is set
+      .cbl_n(r_cbl[6]),
+
       // Bus Input/Output
       .rga(w_rga),
       .db_in(w_dbi),
@@ -148,6 +143,6 @@ module top(
   assign GRN = w_green;
   assign BLU = w_blue;
   assign ZD_n = w_zd;
-  assign BURST_n = w_burst;
+  assign BURST_n = ~w_burst;   // denise.burst is active high (8373: BST# = ~(BURST & COLOR))
 
 endmodule

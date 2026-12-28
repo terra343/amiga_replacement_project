@@ -10,19 +10,20 @@
 //      `"Y8888Y"'   88888888888  `"Y8888Y"'      `"Y8888Y"'   88       Y8b  
 
 module clock(
-    input  c7m,   // 
+    input  c7m,   // C7M pin, PLL reference
+    input  cck,   // CCK pin, sets the phase
 
-    output c56m,  // deprecated
+    output c56m,  // 56 MHz: the only real clock
 
-    output ccki,  // 
-    output cckqi, // 
+    output ccki,  // levels, 16 steps per CCK, see the
+    output cckqi, // waveforms at the end
     output c7mi,  // 
     output cdaci, // 
     output c14i,  // 
     output c28i,  // 
 
-    output cck_e, // 
-    output cckq_e,// 
+    output cck_e, // one c56m wide enables, each before
+    output cckq_e,// an edge of its level
     output c7m_e, // 
     output cdac_e,// 
     output c14m_e // 
@@ -63,14 +64,41 @@ module clock(
   /* verilator lint_on PINMISSING */
   `endif
 
-  reg [3:0] phase;
-  always @(posedge c56m)
-      phase <= phase + 4'd1;
+  //////////////////////////////////////////////////////
+  // Phase lock to the CCK pin                        //
+  //                                                  //
+  // The PLL can start on any of the 16 edges in a    //
+  // CCK, so the count is set from the pin.  A rise   //
+  // of the pin is seen here three edges later, and   //
+  // that has to be phase 12.  Then, in ticks of      //
+  // 17.6 ns after the pin edge (u = 0..1 is where    //
+  // the PLL put its edges, fixed after lock):        //
+  //                                                  //
+  //   phase 14   RGA taken       4+u after the rise  //
+  //   phase 8    D taken         6+u after the fall  //
+  //              (Agnus holds it from 5.2 to 8)      //
+  //   phase 0/8  joystick mux    6+u after rise/fall //
+  //                                                  //
+  // The pin may move across a clock edge, so one     //
+  // phase late is accepted too.  Four bad rises in a //
+  // row, and the count is set again.                 //
+  //////////////////////////////////////////////////////
+  reg [2:0] cck_sr = 3'b000;
+  reg [1:0] misses = 2'd3;                    // not locked: take the first rise
+  reg [3:0] phase = 4'd0;
+  wire cck_up = cck_sr[1] & ~cck_sr[2];
+  wire in_step = (phase == 4'd12) | (phase == 4'd13);
+  wire resync = cck_up & ~in_step & (misses == 2'd3);
+  always @(posedge c56m) begin
+      cck_sr <= {cck_sr[1:0], cck};
+      if (cck_up) misses <= (in_step | resync) ? 2'd0 : misses + 2'd1;
+      phase <= resync ? 4'd13 : phase + 4'd1;
+  end
 
-  // Denise uses an internal clock that's separate from the
-  // bus signals provided by CCK, C7M and CDAC. This means
-  // we are free to regenerate good FPGA clocks that are
-  // entirely independent from the external clock.
+  // The internal clocks below are regenerated from the phase.
+  // They are not the pins: the CCK pin rises 2+u ticks before
+  // the end of phase 12 and falls the same before the end of
+  // phase 4, so ccki leads it.
   //          _   _   _   _   _   _   _   _ 
   // c28i  |_| |_| |_| |_| |_| |_| |_| |_| |  phase[0]
   //            ___     ___     ___     ___ 

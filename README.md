@@ -18,6 +18,8 @@ To view the plan of record for each chip, please visit the README.md for each pr
 
 Much of the work is based on the excellent efforts of Dennis van Weeren and Frederic Requin (https://github.com/fredrequin).
 
+Special thanks to Frank Wolf and ttlworks, and to the [6502.org forum](https://6502.org/forum/) that hosts their work, for the transistor level dissections of [Paula (8364R7)](https://6502.org/forum/viewtopic.php?t=7681) and [Super Denise (8373R4)](https://6502.org/forum/viewtopic.php?t=8947).
+
 ## OCS
 Our OCS goal will include a 512KB Agnus, Denise and Paula supporting basic NTSC and PAL modes. OCS should be drop-in compatible with the Amiga 1000 "skinny" Agnus as well as the early "fat" Agnus on Amiga 500 and 2000 systems. Eventually we will have a DIP 48 solution for this as well.
 

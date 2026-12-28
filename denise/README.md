@@ -12,6 +12,11 @@ See the [GNU General Public License](http://www.gnu.org/licenses/) for more deta
 # Denise
 Denise is the display chip of the Amiga. It is known to be stateless and does not require reset. There are three main variations of Denise; OCS Denise, ECS Denise and in the AGA era was expanded to 32-bit and renamed Lisa.
 
+## Credits
+The ECS video path is based on the transistor level dissection of the 8373R4 Super Denise by **Frank Wolf** and **ttlworks**, published on the 6502.org forum: [Amiga 8373R4 Denise dissection](https://6502.org/forum/viewtopic.php?t=8947). Our thanks to both of them; an exact Super Denise would not have been possible without their work.
+
+Their top level schematic is included here as [MOS 8373r4 denise_schematic.png](MOS%208373r4%20denise_schematic.png). It is their work, not ours, and is not covered by this project's license. For the full dissection, please see the thread.
+
 ## Denise OCS
 This is a drop-in replacement for Amiga 1000 and early Amiga 500 and 2000 machines. This supports
 - It can interface with a real Amiga OCS/ECS HW
