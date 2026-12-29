@@ -47,6 +47,13 @@ module bootstrap(input wire d, input wire clk, output reg q);
   always @* if (clk === 1'b0) q <= #1 d;
 endmodule
 
+// The same for the five ZD output switches: their enables change with the clock edge and still get through
+// (8373R4 layout: ZD# goes to GAUD together with RGB going black).
+module bootstrap_t(input wire d, input wire clk, output reg q);
+  initial q = 1'b0;
+  always @* q <= #1 d;
+endmodule
+
 // Hand-drawn multiplexers of the cheat sheet (input 0 = bottom circle).
 module mux4(output wire y, input wire s1, s0, input wire i0, i1, i2, i3);
   assign #1 y = s1 ? (s0 ? i3 : i2) : (s0 ? i1 : i0);

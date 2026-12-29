@@ -5,7 +5,8 @@
 //   +sched= +marks= +mouse= <hex>  +nslots=<n> +height=<rows> +out=<ppm> +zdout= +bstout=
 //   +pll=<ps>: 56 MHz clock edge after a C7M edge (0..17624)   +start=<n>: clock starts n edges late
 //   +jit=<ps>: random clock jitter, +- this much   +kick=<slot>: knock the phase counter off there
-//   +lat=<ticks>: pin latency (56 MHz ticks) that is taken off the captured pictures
+//   +lat=<ticks>: pin latency (56 MHz ticks) that is taken off the captured pictures (default -2: with the
+//   netlist's clocks right, the pins change within a tick or so of the chip's)
 module SB_PLL40_CORE #(parameter FEEDBACK_PATH = "SIMPLE", parameter [3:0] DIVR = 0, parameter [6:0] DIVF = 0,
     parameter [2:0] DIVQ = 0, parameter [2:0] FILTER_RANGE = 0)
    (input REFERENCECLK, output PLLOUTGLOBAL, input RESETB, input BYPASS);
@@ -53,7 +54,7 @@ module pins_tb;
     if ($value$plusargs("mouse=%s", fq)) $readmemh(fq, mse);
     if (!$value$plusargs("nslots=%d", nslots)) nslots = NS;
     if (!$value$plusargs("height=%d", height)) height = MAXH;
-    if (!$value$plusargs("lat=%d", lat)) lat = 2;
+    if (!$value$plusargs("lat=%d", lat)) lat = -2;
     if (!$value$plusargs("kick=%d", kick)) kick = -1;
     #(16 * TK * 64);                     // clocks run for a while first
     go = 1'b1;

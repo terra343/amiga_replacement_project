@@ -6,7 +6,7 @@ module tb_chip;
   reg [8:1] rga = 8'hff;
   reg [15:0] dbo = 16'h0000; reg den = 0;
   wire [15:0] D = den ? dbo : 16'hzzzz;
-  wire C7M = c7m, CDAC = cdac, CAS_n = cas, CBL_n = 1'b1;
+  wire C7M = ~c7m, CDAC = cdac, CAS_n = cas, CBL_n = 1'b1;
   wire RGA1 = rga[1], RGA2 = rga[2], RGA3 = rga[3], RGA4 = rga[4],
        RGA5 = rga[5], RGA6 = rga[6], RGA7 = rga[7], RGA8 = rga[8];
   wire M0H = 1, M0V = 1, M1H = 1, M1V = 1;

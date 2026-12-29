@@ -45,7 +45,8 @@ logic-recovery pass (pass-transistor networks → muxes/latches) comes later.
 * **Decoder matrices** (circles on row/column crossings) are pull-down
   transistors: column low while row high. All 60 register decode columns check
   out against the register map (BPLCON0=$100, SPR0POS=$140, …), and the four
-  horizontal comparators decode $40, $72, $30, $7D.
+  horizontal comparators decode $40, $52, $10, $5D. (Three of them are drawn
+  with bit 5 on the wrong row, as $72, $30, $7D; corrected from the layout.)
 * **Shorthand cells**: one fully drawn template cell, the other bits as empty
   boxes showing only their wires. `clone.py` copies the template's parts into
   each box, pairing boundary crossings per side in order. Only families listed
@@ -136,9 +137,8 @@ COLOR00 bit 15 under ZDCTEN). ZD high = transparent. Four pixel streams
 (8JQ0..3 = p0..p3) are retimed like the RGB serializer and switched onto a
 dynamic output node: stream C once per 7M in lores, C and D in hires, all
 four in SHRES (9OQ1). ZDCLKEN forces the streams to 0101, which gives the
-clock. Pixel ZD lands on the same sample as RGB. The switch to GAUD lags RGB
-blanking by one lores pixel at both ends (netlist timing, no hardware
-reference). The colour RAM keeps bits 15/14 as T1/T2. Under ZDCTEN, SHRES
+clock. Pixel ZD lands on the same sample as RGB, and so does the switch to GAUD at
+both ends of blank. The colour RAM keeps bits 15/14 as T1/T2. Under ZDCTEN, SHRES
 p0/p2 use the S port's T1/T2 and p1/p3 the M port's.
 
 **Sprites.** Only sprite 0 (6a-6f) and sprite 4's data are drawn. Sprite

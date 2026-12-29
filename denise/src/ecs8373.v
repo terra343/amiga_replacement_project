@@ -108,7 +108,7 @@ module ecs8373 (
     else if (hc_lsb)     hc_cnt <= hc_cnt + 8'd1;
   end
 
-  // ---- blank: HCMP3/HCMP4 (H = $030 .. $07D, and it does not end in vertical blank) or, with
+  // ---- blank: HCMP3/HCMP4 (H = $010 .. $05D, and it does not end in vertical blank) or, with
   // EXTBLKEN, the CBL# pad seven cycles later.  blk_pin is CBL3, what blanks the pins: it adds the
   // border when BRDRBLNK is set.  long_ln is LSTR.
   reg  blk_beg = 1'b0, blk_end = 1'b0, stop_q = 1'b0, ext_blk = 1'b0;
@@ -122,8 +122,8 @@ module ecs8373 (
     stop_q <= stopdiw;
     lstr_q <= long_ln;
     if (lat1_en) begin
-      blk_beg <= (hpos == 9'h030);
-      blk_end <= (hpos == 9'h07D);
+      blk_beg <= (hpos == 9'h010);
+      blk_end <= (hpos == 9'h05D);
       ext_blk <= EXTBLKEN;
       cbl_sr  <= {cbl_sr[6:2], long_ln ? ~cbl_n : cbl_sr[1], ~cbl_n};
       blank_q <= blank;
@@ -146,10 +146,10 @@ module ecs8373 (
     else if (bus_wr && w_diwh) h8_ocs <= 1'b0;
   end
 
-  // ---- colour burst: H = $040 .. $072 on lines after STRVBL (until STREQU)
+  // ---- colour burst: H = $040 .. $052 on lines after STRVBL (until STREQU)
   // burst1-3 are pipeline stages; a long line takes one more
   reg  bst_hq = 1'b0, bst_vq = 1'b0, burst1 = 1'b0, burst2 = 1'b0, burst3 = 1'b0;
-  wire bst_h = !(half2 && hpos == 9'h072) & ((half2 && hpos == 9'h040) | bst_hq);
+  wire bst_h = !(half2 && hpos == 9'h052) & ((half2 && hpos == 9'h040) | bst_hq);
   wire bst_v = f_vbl | (bst_vq & ~f_equ);
   always @(posedge clk) begin
     bst_hq <= bst_h;
@@ -157,8 +157,8 @@ module ecs8373 (
     if (lat1_en) begin
       burst1 <= bst_h & bst_v;
       burst2 <= long_ln ? burst1 : bst_h & bst_v;
-      burst3 <= burst2 & COLOR;
     end
+    if (lat2_en) burst3 <= burst2;   // the pad latch opens half a cycle before the next pixel
   end
 
   // ---- sprites: 0-3 shift 1 or (S_HRES) 2 per cycle, 4-7 shift 1.  prev_a/prev_b keep bit 14 of
@@ -251,11 +251,11 @@ module ecs8373 (
               | ~(tap15[1] | tap15[3] | tap15[5]) | ~DPF;
   wire p1_pf2 = ((tap14[2] | tap14[4]) & PF2PRI)   // n_8FQ0
               | ~(tap14[1] | tap14[3]) | shres_q | ~DPF;
-  wire [2:0] p0_pri = p0_pf2 ? PF2P : PF1P;
+  wire [2:0] p0_pri = (p0_pf2 | shres_q) ? PF2P : PF1P;   // SHRES: all four pixels use PF2P
   wire [2:0] p1_pri = p1_pf2 ? PF2P : PF1P;
   wire p0_front     = disp_on & (|tap15) & (grp_low >= p0_pri);   // ~n_8HQ2#
   wire p1_front     = disp_on & (|tap14) & (grp_low >= p1_pri);   // ~n_8HQ3#
-  wire p23_pri      = (PF2P == 3'd0) | (PF2P == 3'd1 ? (grp_low >= 3'd3) : (grp_low == 3'd4));
+  wire p23_pri      = (PF2P == 3'd0) | (~grp2 & ((PF2P == 3'd1) | ~grp3));   // only the second pixels' lanes count
   wire p2_front     = disp_on & (|tap13) & p23_pri;   // ~n_8HQ0#
   wire p3_front     = disp_on & (|tap12) & p23_pri;   // ~n_8HQ1#
   // the sprite shown: [7:0] for the first pixel, [11:8] lanes 4-7 for the second
@@ -341,12 +341,12 @@ module ecs8373 (
     ham5_2  <= s_tap15[5] & disp_q;
     ham6_2  <= s_tap15[6] & disp_q;
     // ZD, bits 3..0 for p3..p0: zd_bp the ZDBPSEL plane, zd_bg background shows, zd_en not a
-    // BRDNTRAN border, zd_n the key is the N port's (p1 and p2 are crossed, as wired in the chip)
+    // BRDNTRAN border, zd_n the key is the N port's
     zd_bp2[0] <= (ZDBPSEL <= 3'd5) && s_tap15[{1'b0, ZDBPSEL} + 4'd1];
     zd_bp2[1] <= (ZDBPSEL <= 3'd3) && s_tap14[{1'b0, ZDBPSEL} + 4'd1];
     zd_bp2[2] <= (ZDBPSEL <= 3'd1) && s_tap13[{1'b0, ZDBPSEL} + 4'd1];
     zd_bp2[3] <= (ZDBPSEL <= 3'd1) && s_tap12[{1'b0, ZDBPSEL} + 4'd1];
-    zd_n2     <= {p3_spr, p1_spr, p2_spr, s_key5 | p0_spr};
+    zd_n2     <= {p3_spr, p2_spr, p1_spr, s_key5 | p0_spr};
     zd_bg2    <= {~(p3_spr | s_front[1]), ~(p2_spr | s_front[0]), ~(p1_spr | s_front[3]), ~(p0_spr | s_front[2])};
     zd_en2    <= ~BRDNTRAN | disp_q;
   end
@@ -389,6 +389,7 @@ module ecs8373 (
   wire [11:0] gun_s   = no_ehb ? mix_s : {1'b0, mix_s[11:9], 1'b0, mix_s[7:5], 1'b0, mix_s[3:1]};
   reg  [11:0] gun_sq = 0, mix_mq = 0, out_s = 0, out_m = 0;
   reg         blk_d1 = 1'b0, blk_d2 = 1'b0, blk_out = 1'b0;
+  wire        blk_nxt = long_ln ? blk_d2 : blk_d1;
   // ---- ZD: per pixel the colour key or background, or the plane key; border, then ZDCLKEN
   wire [3:0] zd_key = {zd_n[3] ? col_n[12] : col_m[12],
                         zd_n[2] ? col_n[12] : col_s[12],
@@ -403,7 +404,7 @@ module ecs8373 (
     out_s  <= long_ln ? gun_sq : gun_s;
     out_m  <= long_ln ? mix_mq : mix_m;
     zd_out <= long_ln ? zd_muxq : zd_mux;
-    blk_d1 <= blk_pin; blk_d2 <= blk_d1; blk_out <= long_ln ? blk_d2 : blk_d1;
+    blk_d1 <= blk_pin; blk_d2 <= blk_d1; blk_out <= blk_nxt;
   end
 
   // ---- pins. SHRES: p0..p3, two bits per gun (upper pair for p0/p1, lower for p2/p3), each doubled;
@@ -416,35 +417,34 @@ module ecs8373 (
   // ZD output switches: their gates are set in the half cycle before (bootstrapped), so mode, blank
   // and ZDCLKEN reach them later than the pins
   reg  zda_pix = 0, zda_shr = 0, zda_gaud = 0, zdb_pix = 0, zdb_shr = 0;
-  // the write that leaves hires comes just after the second half's driver has opened: the pin has
-  // taken the M pixel by then and holds it
-  reg  hires_q = 0;
-  wire zd_shr = ZDCLKEN | (~blk_out & shres_q);
   always @(posedge clk) begin
     if (lat1_en) begin
-      zda_pix  <= ~blk_out & ~ZDCLKEN & ~shres_q;
-      zda_shr  <= zd_shr;
-      zda_gaud <= blk_out & ~ZDCLKEN;
+      zda_pix  <= ~blk_nxt & ~ZDCLKEN & ~shres_q;
+      zda_shr  <= ZDCLKEN | (~blk_nxt & shres_q);
+      zda_gaud <= blk_nxt & ~ZDCLKEN;
     end
     if (lat2_en) begin
       zdb_pix <= ~blk_out & ~ZDCLKEN & ~shres_q & HIRES;
-      zdb_shr <= zd_shr;
-      hires_q <= HIRES;
+      zdb_shr <= ZDCLKEN | (~blk_out & shres_q);
     end
   end
+  wire zdb_pix_n = ~blk_nxt & ~ZDCLKEN & ~SHRES & HIRES;
+  wire zdb_shr_n = ZDCLKEN | (~blk_nxt & SHRES);
   always @(posedge clk) begin
-    if (shres_q)              {red, green, blue} <= pin_shr;
+    if (SHRES)                {red, green, blue} <= pin_shr;
     else if (half2)           {red, green, blue} <= pin_s;
-    else if (HIRES | hires_q) {red, green, blue} <= pin_m;
+    else if (HIRES)           {red, green, blue} <= pin_m;
+    else if (shres_q && !qtr) {red, green, blue} <= pin_shr;   // SHRES just ended: p2 still comes out, p3 does not
     if (half2) begin
       if (zda_pix)       zd <= zd_out[0];
-      else if (zda_shr)  zd <= qtr ? zd_out[1] : zd_out[0];
+      else if (zda_shr) begin if (!qtr) zd <= zd_out[0]; else if (shres_q | ZDCLKEN) zd <= zd_out[1]; end
       else if (zda_gaud) zd <= GAUD;
     end else begin
-      if (zdb_pix)      zd <= zd_out[1];
-      else if (zdb_shr) zd <= qtr ? zd_out[3] : zd_out[2];
+      if (zdb_shr_n | (zdb_shr & ~zdb_pix_n)) zd <= qtr ? zd_out[3] : zd_out[2];
+      else if (zdb_pix | zdb_pix_n)           zd <= zd_out[1];
+      else if (zda_gaud)                      zd <= GAUD;   // written in the first half: still open there
     end
-    burst <= burst3;
+    burst <= burst3 & COLOR;   // COLOR is gated in after a write in the same cycle
   end
 
   // ---- collisions, on p0 only: even = planes 2/4/6, odd = planes 1/3/5

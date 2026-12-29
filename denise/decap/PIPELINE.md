@@ -61,8 +61,8 @@ Every horizontal decision is a compare against the **H counter**. That covers:
 ### 1b. Blank
 
 **Horizontal blank (STOPDIW, cross-coupled NOR IC12547):**
-- set by H = $30 (HCMP3, latched C7M2);
-- cleared by H = $7D (HCMP4, latched C7M2), but only when the vertical-blank latch is clear.
+- set by H = $10 (HCMP3, latched C7M2; drawn as $30);
+- cleared by H = $5D (HCMP4, latched C7M2; drawn as $7D), but only when the vertical-blank latch is clear.
 
 **Vertical blank (IC12504):**
 - set by the STREQU or STRVBL strobe;
@@ -187,13 +187,13 @@ Since 2026-12-26 denise.v's ECS video path is `../src/ecs8373.v`, written from t
 
 - An L2 latch sees a register as it was before a write in the same cycle, an L1 latch as it is after it. S_HRES follows SHRES half a cycle later. The staggered mode switch, the BPLCON1/2/3 latencies and the rest all follow from those two facts, with no tuned delay anywhere.
 - Shifters move once per cycle: planes 1/2 by 4 in SHRES, planes 1-4 by 2 in hires, all six by 1 in lores; sprites 0-3 by 2 in SHRES, otherwise 1.
-- A write that leaves hires lands just after the pin driver for the second half has opened (C7M10 leads the CK1-gated strobe), so the pin takes that cycle's M pixel and holds it.
-- The five ZD output switches are bootstrapped: their gates are set in the half cycle before. Mode, blank and ZDCLKEN therefore reach ZD later than RGB. This is why ZD shows GAUD one lp after the pins blank.
+- The pads switch to SHRES with the SHRES latch itself, half a cycle before S_HRES. When SHRES ends, p2 of that cycle still comes out and p3 does not: the pin holds p2.
+- The five ZD output switches have bootstrapped gates that still let an enable through as it changes with the clock edge (`bootstrap_t`). ZD goes to GAUD together with RGB going black. A BPLCON0/BPLCON3 write can leave one or two ZD pixels that depend on gate delays; `replay.py` counts those ("let through") and does not fail them.
 - A BPLCON0 write from SHRES to hires has one cycle where both the SHRES and the hires shift strobes are on (S_HRES lags HRES). Planes 1/2 cells are then driven from the tap 4 back and the tap 2 back at once, and take the AND of the two (NMOS wired-AND, a decision, not something the drawing states). The netlist does the same through `fixups.BPL_SHIFT_GATES`; as plain switches those nodes went to X and the model kept the old bits.
 - VHPOSW: H = 2 x D[7:0] in the second half of slot s+2, the same timing as a strobe's H = 2. denise.v used to load it 4 lp off; no test had ever written it.
 - Colour RAM is three 16 x 14 block RAMs (S, M, N ports), read once per cycle.
 
-**Size** (Yosys, HX8K, whole design): 1505 LUT4 and 1468 FF, from 2025 and about 2490. nextpnr: 32% of the logic cells, 79 MHz against the 57 MHz needed.
+**Size** (HX8K, whole design, nextpnr): 2316 of 7680 logic cells (30%), 3 block RAMs, about 85 MHz against the 57 MHz needed.
 
 ## Pins and clocks (src/clock.v, src/top.v)
 
@@ -213,7 +213,8 @@ u is where the PLL happens to put its edges between two ticks. It can be anythin
 
 - RGA and D go straight from the pins into the registers, with no synchroniser. That is safe only because of the phase lock.
 - The lock looks at every CCK rise. Phase 12 is right, 13 is accepted (the pin may move across a clock edge), and after four wrong rises in a row the count is set again. If the first rise is caught late there can be one correction of one tick shortly after power-up.
-- The netlist's C7M is the *inverse* of the C7M pin. CCK edges come just before the falling edge of the real C7M. Driven as drawn, the netlist strobes its registers before Agnus has put the data out. `sim/tb_replay.v` toggles CCK on the rising edge of its C7M, so its clocks are right as they stand.
+- CCK edges come just before the falling edge of C7M. The drawing leaves out an inverter between the C7M pin and the gates that make C7M1, C7M2, CK1 and CK2, and swaps CDAC1 with its inverse; `tools/fixups.py` (`C7M_INV`) corrects both from the layout, so the netlist now takes C7M with the polarity of the pin.
+- Write data must stay on D until CCK and C7M have both fallen: VHPOSW passes the live bus into the H counter. The netlist's internal data-in bus has a few units of delay for the same reason (`tools/run_sheet1.py`): with one unit, a write in the slot after VHPOSW got into the counter.
 
 `sim/replay.py pins` checks this: `../sim/pins_tb.v` drives all of `top.v` with that timing, puts garbage on RGA and D outside the windows, and compares video and reads with the stored netlist logs.
 
@@ -232,7 +233,7 @@ The same register schedule was fed to both, 1432 SHRES px (28 MHz) per line. A r
 | 7 | Display enable | BPL1DAT only, 2 lp after the write, cleared at blank start | any BPLxDAT, at once, cleared at hpos $13 | **Fixed** |
 | 8 | BRDRBLNK | border black with ECSENA | commented out; ECSENA never decoded | **Fixed** |
 | 9 | `w_wregs_clx_en` | — | declared twice ($00E read, $098 write) | Not fixed |
-| 10 | Blank | H $30–$7D, vertical blank until DIWSTOP | never blanked | **Fixed** |
+| 10 | Blank | H $10–$5D (then read as $30–$7D), vertical blank until DIWSTOP | never blanked | **Fixed** |
 | 11 | H reset | see "H counter timing" | 1.5 slots early: SHRES loaded 4 lp late | **Fixed** |
 | 12 | SHRES colour | S/M ports, hi/lo halves | UAE-style pairs | **Fixed** |
 | 13 | SHRES sprites | pairs, N = 16 + 4b + a, COLOR00 half | 8 sprites, SHRES-wide | **Fixed** |
@@ -299,11 +300,11 @@ python3 -I sim/replay.py ecs out/ecs              # SHRES colour/sprites, blank,
 python3 -I sim/replay.py run out/sc               # netlist about 17 s per line; --no-netlist reuses net.log
 ```
 
-`sim/replay.py regress` reruns denise.v against every stored netlist log in `sim/regress/` (1880 rows in 163 schedules, all agree 2026-12-26; git-ignored). `replay.py fuzz` makes new random cases; its `wild` feature writes any register at any slot.
+`sim/replay.py regress` reruns denise.v against every stored netlist log in `sim/regress/` (1880 rows in 163 schedules, all agree 2026-12-28 with the layout corrections; git-ignored). `replay.py fuzz` makes new random cases; its `wild` feature writes any register at any slot.
 
 Pixels where the netlist is X are skipped, so an X hides mismatches. Two kinds of latch have no reset and stay X until first written: each sprite's armed flag (SPRxCTL/SPRxDATA) and the STREQU/STRVBL burst gate. The fuzz preamble writes them all once. After a change to the netlist the stored logs in `sim/regress/` are stale and need re-simulating.
 
-The two captures start a constant 10 SHRES px apart (DEN_OFF). A row passes only at that shift with no RGB, ZD or burst differences inside the window, so a mode whose pipeline is off shows up as a wrong shift.
+The two captures start a constant 12 SHRES px apart (DEN_OFF). A row passes only at that shift with no RGB, ZD or burst differences inside the window, so a mode whose pipeline is off shows up as a wrong shift.
 
 
 **DENISEID.** The chip drives all 16 bits: any register read, DENISEID included, sets RD, and RD enables every D pad (IC12088_A, IC12707_A, OED_n). DENISEID only pulls D0out/D1out low; the internal pull-ups make the other bits 1, so it reads $FFFC. denise.v drove only D0/D1 from 2026-12-26 to 2026-12-27, which left leftovers on D2-D15 in the A500+. The benches missed it because they gave D pull-ups; they now show an undriven bit as x or z.
@@ -323,7 +324,7 @@ The two captures start a constant 10 SHRES px apart (DEN_OFF). A row passes only
 - ZDBPEN muxes (hm0-3): p0 B1-B6 Q15, p1 B1-B4 Q14, p2/p3 B1/B2 Q13/Q12, raw taps without the window gate (ZD shows plane bits in the border).
 - BPLCON2 at the output stage (KILLEHB, the PFxP <= 4 check): 6 ticks after den's write; SHRES priority decode 10.
 - Sprite HSTART compares against the chip's H, which reaches $1C3-$1C5 before the strobe clears it.
-- BURST: BST# = ~(VBLSTR through 3-4 C7M latches, LSTR adds one) & COLOR). Window H $040-$072. Now compared in lockstep (replay.py `burst`): 0 differences over the whole fuzz regression, long lines included (den delays it one lp under LSTR, like the pixels).
+- BURST: BST# = ~(VBLSTR through 3-4 C7M latches, LSTR adds one) & COLOR). Window H $040-$052 (drawn as $072). Now compared in lockstep (replay.py `burst`): 0 differences over the whole fuzz regression, long lines included (den delays it one lp under LSTR, like the pixels).
 
 ### Findings 2026-12-26, second pass (applied to denise.v)
 

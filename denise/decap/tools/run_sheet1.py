@@ -142,6 +142,19 @@ for (p, g, op) in all_insts(nl):
 fx_items += ['  // PATCH lores N-bank playfield bits only when the playfield is in front (fixups.CNI_GATE)',
              f'  assign #1 n_CNI_EN = {fixups.CNI_EN} & {fixups.PF_FRONT}; // @(706.12,715)']
 em.extra_drv.add('n_CNI_EN'); em.extra_wires.add('n_CNI_EN')
+# ---- corrections from the 8373R4 layout
+fx_items += ['  // PATCH clock generator: inverter missing in front of C7M1/C7M2/CK1/CK2 (fixups.C7M_INV)',
+             f'  not #1 fx_c7m_inv({fixups.C7M_INV}, n_IC12723_F_I);',
+             '  // PATCH SHRES priority: second pixel lanes only for p2/p3, PF2P for p0 (fixups.P23_LANES, P0_PF2P)']
+em.extra_drv.add(fixups.C7M_INV); em.extra_wires.add(fixups.C7M_INV)
+for _net, (_new, _expr) in fixups.P23_LANES.items():
+    em.pin_rename[(fixups.P23_GATE, _net)] = _new
+    fx_items.append(f'  assign #1 {_new} = ~({_expr});')
+    em.extra_drv.add(_new); em.extra_wires.add(_new)
+_op, _q = fixups.P0_PF2P
+em.pin_rename[(_op, _q)] = f'{_q}_raw'
+fx_items.append(f'  assign #1 {_q} = {_q}_raw | S_HRES;')
+em.extra_drv.add(_q); em.extra_wires.add(f'{_q}_raw')
 # ---- sprites: only sprite 0 (control 6a/6c, data 6d/6e) and sprite 4's data are
 # drawn.  Sprite 0's blocks become modules (gen/blk_sprite.v) instantiated for
 # the empty strips; the missing register clockogators are generated like R3334.
@@ -237,7 +250,8 @@ def exclude(p, g, op, xy):
     if op in RS.HCOUNT_GATES and '__hcount_' in p: return True
     return op == RS.HCOUNT_LOOKAHEAD
 em.extra = ['  // decoder matrices (plain circles): column pulled low while row is high'] + \
-    [f"  tranif1 mx{i}({em.net(v)}, gnd, {em.net(h)}); // @({x},{y})" for i, (h, v, lay, x, y) in enumerate(tr)] + mux_items + gun_items + ram_items + hc_items + fx_items + spr_items + joy_items + clx_items
+    [f"  tranif1 mx{i}({em.net(v)}, gnd, {fixups.MATRIX_ROW.get((em.net(v), em.net(h)), em.net(h))}); // @({x},{y})"
+     + (' (row relabelled, see fixups)' if (em.net(v), em.net(h)) in fixups.MATRIX_ROW else '') for i, (h, v, lay, x, y) in enumerate(tr)] + mux_items + gun_items + ram_items + hc_items + fx_items + spr_items + joy_items + clx_items
 with open(OUT, 'w') as f:
     info = em.emit('denise8373_sheet1', f, exclude=exclude)
 # ---- bitplane shift switches: wired-AND when two strobes overlap (fixups.BPL_SHIFT_GATES)
@@ -252,6 +266,10 @@ def one_way(m):
 text, nhc = re.subn(r'(tranif1 %s\(\w+, )gnd(, %s\))' % fixups.HC_SET, r'\1vcc\2', text); assert nhc == 1
 text = text.replace(' // IC12566.C @', ' // PATCH set, not clear (fixups.HC_SET) IC12566.C @', 1)
 text, nsh = re.subn(r'tranif1 (\w+)\((?!BPL)(\w+), (\w+), (%s)\)' % fixups.BPL_SHIFT_GATES, one_way, text)
+text, nzd = re.subn(r'bootstrap (%s)\(' % fixups.ZD_GATES, r'bootstrap_t \1(', text); assert nzd == 5
+# The data-in bus runs across the whole chip, so give it more than a gate's delay.  With one unit the data latch
+# reopens before HC_LD falls, and VHPOSW loads the H counter with the data of a write in the next slot.
+text, ndin = re.subn(r'#1 (\w+\(D\d+in, )', r'#6 \1', text); assert ndin == 16
 open(OUT, 'w').write(text)
 print('bitplane shift switches made one-way', nsh)
 # ---- collision set gates: sprite/playfield signals and CB2 switch in the same instant, and with unit delays that

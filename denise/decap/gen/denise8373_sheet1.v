@@ -688,6 +688,7 @@ module denise8373_sheet1(
   wire n_8E_Q10_n;
   wire n_8FQ0;
   wire n_8FQ1;
+  wire n_8FQ1_raw;
   wire n_8F_T0;
   wire n_8F_T1;
   wire n_8F_T2;
@@ -733,6 +734,7 @@ module denise8373_sheet1(
   wire n_C28_G_1_2;
   wire n_C29_G_1_1;
   wire n_C29_G_1_2;
+  wire n_C7M_inv;
   wire n_CNI_EN;
   wire n_HAM_B6_C7M2;
   wire n_HRES_raw;
@@ -2572,6 +2574,8 @@ module denise8373_sheet1(
   wire n_IC13272_A_Y7;
   wire n_IC8532_G_1_Q;
   wire n_KILLEHB_true;
+  wire n_P23_no45;
+  wire n_P23_none;
   wire n_PF1P0_true;
   wire n_PF1P1_true;
   wire n_PF1P2_true;
@@ -2870,10 +2874,10 @@ module denise8373_sheet1(
   or #1 IC11945_D(n_IC11944_D_I0, n_IC11903_A_O, n_IC11945_D_I1); // IC11945.D @(830.58,-391.16)
   tranif0 IC11946_nc(n_IC11946_G_1_Q, ST1, n_IC11931_G_1_Q); // IC11946.G$1 @(756.92,-238.76) SPDT
   tranif1 IC11946_no(n_IC11946_G_1_Q, NT1, n_IC11931_G_1_Q);
-  tranif0 IC11947_nc(n_IC11947_G_1_Q, MT1, n_IC11937_G_1_Q); // IC11947.G$1 @(756.92,-309.88) SPDT
-  tranif1 IC11947_no(n_IC11947_G_1_Q, NT1, n_IC11937_G_1_Q);
-  tranif0 IC11948_nc(n_IC11948_G_1_Q, ST2, n_IC11936_G_1_Q); // IC11948.G$1 @(756.92,-345.44) SPDT
-  tranif1 IC11948_no(n_IC11948_G_1_Q, NT2, n_IC11936_G_1_Q);
+  tranif0 IC11947_nc(n_IC11947_G_1_Q, MT1, n_IC11936_G_1_Q); // IC11947.G$1 @(756.92,-309.88) SPDT
+  tranif1 IC11947_no(n_IC11947_G_1_Q, NT1, n_IC11936_G_1_Q);
+  tranif0 IC11948_nc(n_IC11948_G_1_Q, ST2, n_IC11937_G_1_Q); // IC11948.G$1 @(756.92,-345.44) SPDT
+  tranif1 IC11948_no(n_IC11948_G_1_Q, NT2, n_IC11937_G_1_Q);
   tranif0 IC11949_nc(n_IC11949_G_1_Q, MT2, n_IC11942_G_1_Q); // IC11949.G$1 @(756.92,-416.56) SPDT
   tranif1 IC11949_no(n_IC11949_G_1_Q, NT2, n_IC11942_G_1_Q);
   tranif0 IC11950_nc(n_IC11945_A_I0, n_IC11946_G_1_Q, ZDCTEN); // IC11950.G$1 @(782.32,-241.3) SPDT
@@ -2927,8 +2931,8 @@ module denise8373_sheet1(
   and #1 IC11972_C(n_IC11972_C_O, n_IC11960_E_O, n_IC11971_A_Y5); // IC11972.C @(1089.66,-27.94)
   and #1 IC11972_D(n_IC11972_D_O, n_IC11960_F_O, n_IC11971_A_Y6); // IC11972.D @(1089.66,-43.18)
   dec3to8 IC11973_A(.a(PF2P0), .b(PF2P12), .c(gnd), .g1(vcc), .g2a_n(gnd), .g2b_n(gnd), .y0(n_IC11964_B_I0), .y1(n_IC11964_B_I1), .y2(n_IC11973_A_Y2), .y3(n_IC11961_C_I2), .y4(n_IC11973_A_Y4), .y5(n_IC11973_A_Y5), .y6(n_IC11973_A_Y6), .y7(n_IC11973_A_Y7)); // IC11973.A @(1023.62,-86.36)
-  and #1 IC11974_A(n_IC11961_C_I0, n_IC11960_C_O, n_IC11964_B_O); // IC11974.A @(1089.66,-66.04)
-  and #1 IC11974_B(n_IC11961_C_I1, n_IC11960_D_O, n_IC11973_A_Y2); // IC11974.B @(1089.66,-81.28)
+  and #1 IC11974_A(n_IC11961_C_I0, n_P23_none, n_IC11964_B_O); // IC11974.A @(1089.66,-66.04)
+  and #1 IC11974_B(n_IC11961_C_I1, n_P23_no45, n_IC11973_A_Y2); // IC11974.B @(1089.66,-81.28)
   and #1 IC11974_C(n_IC11575_G_1_D, B5Q15, C_BD); // IC11974.C @(967.74,-561.34)
   and #1 IC11974_D(n_IC11581_A_I0, n_IC11575_G_1_D, n_IC11567_A_O); // IC11974.D @(988.06,-563.88)
   or #1 IC11975_A(n_IC11975_A_O, n_IC11970_A_O, n_IC11970_B_O, n_IC11970_C_O, n_IC11970_D_O); // IC11975.A @(1115.06,43.18)
@@ -3198,7 +3202,7 @@ module denise8373_sheet1(
   or #1 IC12156_B(n_8FQ0, n_IC12131_C_O, n_IC12133_B_O, S_HRES, n_IC12156_B_I3); // IC12156.B @(764.54,-20.32)
   not #1 IC12157_B(n_IC12156_B_I3, DPF); // IC12157.B @(751.84,-88.9)
   or #1 IC12158_A(n_IC12131_D_I0, B2_Q15, B4_Q15, B6_Q15); // IC12158.A @(680.72,-33.02)
-  or #1 IC12158_B(n_8FQ1, n_IC12131_D_O, n_IC12135_A_O, n_IC12156_B_I3); // IC12158.B @(764.54,-53.34)
+  or #1 IC12158_B(n_8FQ1_raw, n_IC12131_D_O, n_IC12135_A_O, n_IC12156_B_I3); // IC12158.B @(764.54,-53.34)
   and #1 IC12159_D(n_IC12159_D_O, n_IC12159_D_I0, n_IC12159_D_I1); // IC12159.D @(1414.78,25.4)
   and #1 IC12160_C(n_IC12160_C_O, n_IC12159_D_O, n_IC12160_C_I1); // IC12160.C @(1473.2,22.86)
   and #1 IC12160_D(n_IC12160_D_O, n_IC12160_D_I0, n_IC12160_D_I1); // IC12160.D @(1414.78,-20.32)
@@ -3863,7 +3867,7 @@ module denise8373_sheet1(
   not #1 IC12708_B(RGA1__1, RGA1_n); // IC12708.B @(-1805.94,157.48)
   latch_d IC12709_G_1(.d(n_IC12708_A_O), .c(NOCAS), .q(RGA1_n)); // IC12709.G$1 @(-1828.8,160.02)
   bufif0 #1 IC12710_B(D0, D0out, OED_n); // IC12710.B @(-1846.58,-147.32) 74125 (OE#)
-  not #1 IC12711_A(D0in, n_IC12711_A_I); // IC12711.A @(-1750.06,-134.62)
+  not #6 IC12711_A(D0in, n_IC12711_A_I); // IC12711.A @(-1750.06,-134.62)
   not #1 IC12711_B(n_IC12711_B_O, D0); // IC12711.B @(-1831.34,-134.62)
   not #1 IC12711_C(n_IC12711_C_O, n_IC12711_B_O); // IC12711.C @(-1811.02,-134.62)
   not #1 IC12711_D(n_IC12711_D_O, n_IC12711_C_O); // IC12711.D @(-1790.7,-134.62)
@@ -3889,26 +3893,26 @@ module denise8373_sheet1(
   not #1 IC12723_F(n_IC12723_F_O, n_IC12723_F_I); // IC12723.F @(-1805.94,-528.32)
   not #1 IC12724_A(n_IC12724_A_O, n_IC12724_A_I); // IC12724.A @(-1780.54,-624.84)
   not #1 IC12725_E(CAS, CAS_n); // IC12725.E @(-1849.12,-734.06)
-  latch_d IC12726_G_1(.d(CBL1), .c(C7M10), .q(n_IC12726_G_1_Q)); // IC12726.G$1 @(-1440.18,-88.9)
-  latch_d IC12727_G_1(.d(n_IC12727_G_1_D), .c(C7M10), .q(n_IC12727_G_1_Q)); // IC12727.G$1 @(-1402.08,-88.9)
-  latch_d IC12728_G_1(.d(n_IC12728_G_1_D), .c(C7M10), .q(n_IC12728_G_1_Q)); // IC12728.G$1 @(-1363.98,-88.9)
-  latch_d IC12729_G_1(.d(n_IC12729_G_1_D), .c(C7M10), .q(n_IC12729_G_1_Q)); // IC12729.G$1 @(-1325.88,-88.9)
-  latch_d IC12730_G_1(.d(n_IC12730_G_1_D), .c(C7M10), .q(n_IC12730_G_1_Q)); // IC12730.G$1 @(-1287.78,-88.9)
-  latch_d IC12731_G_1(.d(n_IC12726_G_1_Q), .c(C7M20), .q(n_IC12727_G_1_D)); // IC12731.G$1 @(-1422.4,-93.98)
-  latch_d IC12732_G_1(.d(n_IC12727_G_1_Q), .c(C7M20), .q(n_IC12728_G_1_D)); // IC12732.G$1 @(-1384.3,-93.98)
-  latch_d IC12733_G_1(.d(n_IC12728_G_1_Q), .c(C7M20), .q(n_IC12729_G_1_D)); // IC12733.G$1 @(-1346.2,-93.98)
-  latch_d IC12734_G_1(.d(n_IC12729_G_1_Q), .c(C7M20), .q(n_IC12730_G_1_D)); // IC12734.G$1 @(-1308.1,-93.98)
-  latch_d IC12735_G_1(.d(n_IC12730_G_1_Q), .c(C7M20), .q(CBL2)); // IC12735.G$1 @(-1270,-93.98)
-  not #1 IC12736_F(n_IC12736_F_O, n_IC12723_F_I); // IC12736.F @(-1805.94,-591.82)
+  latch_d IC12726_G_1(.d(CBL1), .c(C7M1), .q(n_IC12726_G_1_Q)); // IC12726.G$1 @(-1440.18,-88.9) (pin relabelled, see fixups)
+  latch_d IC12727_G_1(.d(n_IC12727_G_1_D), .c(C7M1), .q(n_IC12727_G_1_Q)); // IC12727.G$1 @(-1402.08,-88.9) (pin relabelled, see fixups)
+  latch_d IC12728_G_1(.d(n_IC12728_G_1_D), .c(C7M1), .q(n_IC12728_G_1_Q)); // IC12728.G$1 @(-1363.98,-88.9) (pin relabelled, see fixups)
+  latch_d IC12729_G_1(.d(n_IC12729_G_1_D), .c(C7M1), .q(n_IC12729_G_1_Q)); // IC12729.G$1 @(-1325.88,-88.9) (pin relabelled, see fixups)
+  latch_d IC12730_G_1(.d(n_IC12730_G_1_D), .c(C7M1), .q(n_IC12730_G_1_Q)); // IC12730.G$1 @(-1287.78,-88.9) (pin relabelled, see fixups)
+  latch_d IC12731_G_1(.d(n_IC12726_G_1_Q), .c(C7M2), .q(n_IC12727_G_1_D)); // IC12731.G$1 @(-1422.4,-93.98) (pin relabelled, see fixups)
+  latch_d IC12732_G_1(.d(n_IC12727_G_1_Q), .c(C7M2), .q(n_IC12728_G_1_D)); // IC12732.G$1 @(-1384.3,-93.98) (pin relabelled, see fixups)
+  latch_d IC12733_G_1(.d(n_IC12728_G_1_Q), .c(C7M2), .q(n_IC12729_G_1_D)); // IC12733.G$1 @(-1346.2,-93.98) (pin relabelled, see fixups)
+  latch_d IC12734_G_1(.d(n_IC12729_G_1_Q), .c(C7M2), .q(n_IC12730_G_1_D)); // IC12734.G$1 @(-1308.1,-93.98) (pin relabelled, see fixups)
+  latch_d IC12735_G_1(.d(n_IC12730_G_1_Q), .c(C7M2), .q(CBL2)); // IC12735.G$1 @(-1270,-93.98) (pin relabelled, see fixups)
+  not #1 IC12736_F(n_IC12736_F_O, n_C7M_inv); // IC12736.F @(-1805.94,-591.82)
   nor #1 IC12737_A(n_IC12737_A_O, C7M1, CAS_n__1); // IC12737.A @(-1798.32,-695.96)
-  nor #1 IC12737_B(CDAC2, CDAC1, n_IC12737_B_I1); // IC12737.B @(-1778,-474.98)
-  nor #1 IC12737_C(CDAC1, n_IC12737_C_I0, CDAC2); // IC12737.C @(-1778,-449.58)
+  nor #1 IC12737_B(CDAC2, CDAC1, n_IC12737_C_I0); // IC12737.B @(-1778,-474.98)
+  nor #1 IC12737_C(CDAC1, n_IC12737_B_I1, CDAC2); // IC12737.C @(-1778,-449.58)
   nor #1 IC12737_D(C7M10, n_IC12737_D_I0, C7M20); // IC12737.D @(-1778,-500.38)
   not #1 IC12738_B(n_IC12737_B_I1, n_IC12738_B_I); // IC12738.B @(-1805.94,-477.52)
   nor #1 IC12739_B(C7M20, C7M10, n_IC12723_F_O); // IC12739.B @(-1778,-525.78)
-  nor #1 IC12739_C(n_IC12739_C_O, n_IC12723_F_I, C7M2); // IC12739.C @(-1778,-558.8)
+  nor #1 IC12739_C(n_IC12739_C_O, n_C7M_inv, C7M2); // IC12739.C @(-1778,-558.8)
   nor #1 IC12739_D(n_IC12739_D_O, C7M1, n_IC12736_F_O); // IC12739.D @(-1778,-589.28)
-  nor #1 IC12740_A(n_IC12724_A_I, n_IC12739_D_O, n_IC12723_F_I, n_IC12740_A_I2); // IC12740.A @(-1803.4,-655.32)
+  nor #1 IC12740_A(n_IC12724_A_I, n_IC12739_D_O, n_C7M_inv, n_IC12740_A_I2); // IC12740.A @(-1803.4,-655.32)
   nor #1 IC12741_A(CK1, n_IC12724_A_O, CK2); // IC12741.A @(-1752.6,-627.38)
   nor #1 IC12741_B(CK2, CK1, n_IC12724_A_I); // IC12741.B @(-1752.6,-652.78)
   nor #1 IC12741_C(NOCAS, C7M1, CASIN); // IC12741.C @(-1798.32,-754.38)
@@ -3946,11 +3950,11 @@ module denise8373_sheet1(
   tranif0 IC8566_nc(n_IC11189_G_1_D, n_8D_Q3, S_HRES); // IC8566.G$1 @(1130.3,-576.58) SPDT
   tranif1 IC8566_no(n_IC11189_G_1_D, n_8G_Q1, S_HRES);
   latch_d IC9392_G_1(.d(n_IC8532_G_1_Q), .c(C7M2), .q(n_IC11024_G_1_D)); // IC9392.G$1 @(1150.62,-556.26)
-  bootstrap R3174(.d(n_9OQ0), .clk(C7M20), .q(n_IC11524_C_P_3)); // R3174.G$1 @(1178.56,-378.46) R (clockogator gate)
-  bootstrap R3175(.d(n_9OQ1), .clk(C7M10), .q(n_IC11523_C_P_3)); // R3175.G$1 @(1188.72,-370.84) R (clockogator gate)
-  bootstrap R3188(.d(n_9OQ2), .clk(C7M20), .q(n_IC11520_C_P_3)); // R3188.G$1 @(1178.56,-266.7) R (clockogator gate)
-  bootstrap R3189(.d(n_9OQ1), .clk(C7M20), .q(n_IC11518_C_P_3)); // R3189.G$1 @(1178.56,-320.04) R (clockogator gate)
-  bootstrap R3190(.d(n_9OQ3), .clk(C7M10), .q(n_IC11516_C_P_3)); // R3190.G$1 @(1188.72,-297.18) R (clockogator gate)
+  bootstrap_t R3174(.d(n_9OQ0), .clk(C7M20), .q(n_IC11524_C_P_3)); // R3174.G$1 @(1178.56,-378.46) R (clockogator gate)
+  bootstrap_t R3175(.d(n_9OQ1), .clk(C7M10), .q(n_IC11523_C_P_3)); // R3175.G$1 @(1188.72,-370.84) R (clockogator gate)
+  bootstrap_t R3188(.d(n_9OQ2), .clk(C7M20), .q(n_IC11520_C_P_3)); // R3188.G$1 @(1178.56,-266.7) R (clockogator gate)
+  bootstrap_t R3189(.d(n_9OQ1), .clk(C7M20), .q(n_IC11518_C_P_3)); // R3189.G$1 @(1178.56,-320.04) R (clockogator gate)
+  bootstrap_t R3190(.d(n_9OQ3), .clk(C7M10), .q(n_IC11516_C_P_3)); // R3190.G$1 @(1188.72,-297.18) R (clockogator gate)
   bootstrap R3191(.d(BPLCON1), .clk(CK1), .q(n_IC12239_C_P_3)); // R3191.G$1 @(-1663.7,-322.58) R (clockogator gate)
   bootstrap R3192(.d(BPL1DAT), .clk(CK1), .q(n_IC12241_C_P_3)); // R3192.G$1 @(-1625.6,-322.58) R (clockogator gate)
   bootstrap R3193(.d(n_IC12300_A_O), .clk(C7M2), .q(n_IC12272_C_P_3)); // R3193.G$1 @(-977.9,-347.98) R (clockogator gate)
@@ -5269,63 +5273,63 @@ module denise8373_sheet1(
   bufif0 #1 IC12710__dbus_7_B(D7, D7out, OED_n); // IC12710__dbus_7.B @(-1846.58,-147.32) 74125 (OE#)
   bufif0 #1 IC12710__dbus_8_B(D8, D8out, OED_n); // IC12710__dbus_8.B @(-1846.58,-147.32) 74125 (OE#)
   bufif0 #1 IC12710__dbus_9_B(D9, D9out, OED_n); // IC12710__dbus_9.B @(-1846.58,-147.32) 74125 (OE#)
-  not #1 IC12711__dbus_1_A(D1in, n_IC12711__dbus_1_A_I); // IC12711__dbus_1.A @(-1750.06,-134.62)
+  not #6 IC12711__dbus_1_A(D1in, n_IC12711__dbus_1_A_I); // IC12711__dbus_1.A @(-1750.06,-134.62)
   not #1 IC12711__dbus_1_B(n_IC12711__dbus_1_B_O, D1); // IC12711__dbus_1.B @(-1831.34,-134.62)
   not #1 IC12711__dbus_1_C(n_IC12711__dbus_1_C_O, n_IC12711__dbus_1_B_O); // IC12711__dbus_1.C @(-1811.02,-134.62)
   not #1 IC12711__dbus_1_D(n_IC12711__dbus_1_D_O, n_IC12711__dbus_1_C_O); // IC12711__dbus_1.D @(-1790.7,-134.62)
-  not #1 IC12711__dbus_10_A(D10in, n_IC12711__dbus_10_A_I); // IC12711__dbus_10.A @(-1750.06,-134.62)
+  not #6 IC12711__dbus_10_A(D10in, n_IC12711__dbus_10_A_I); // IC12711__dbus_10.A @(-1750.06,-134.62)
   not #1 IC12711__dbus_10_B(n_IC12711__dbus_10_B_O, D10); // IC12711__dbus_10.B @(-1831.34,-134.62)
   not #1 IC12711__dbus_10_C(n_IC12711__dbus_10_C_O, n_IC12711__dbus_10_B_O); // IC12711__dbus_10.C @(-1811.02,-134.62)
   not #1 IC12711__dbus_10_D(n_IC12711__dbus_10_D_O, n_IC12711__dbus_10_C_O); // IC12711__dbus_10.D @(-1790.7,-134.62)
-  not #1 IC12711__dbus_11_A(D11in, n_IC12711__dbus_11_A_I); // IC12711__dbus_11.A @(-1750.06,-134.62)
+  not #6 IC12711__dbus_11_A(D11in, n_IC12711__dbus_11_A_I); // IC12711__dbus_11.A @(-1750.06,-134.62)
   not #1 IC12711__dbus_11_B(n_IC12711__dbus_11_B_O, D11); // IC12711__dbus_11.B @(-1831.34,-134.62)
   not #1 IC12711__dbus_11_C(n_IC12711__dbus_11_C_O, n_IC12711__dbus_11_B_O); // IC12711__dbus_11.C @(-1811.02,-134.62)
   not #1 IC12711__dbus_11_D(n_IC12711__dbus_11_D_O, n_IC12711__dbus_11_C_O); // IC12711__dbus_11.D @(-1790.7,-134.62)
-  not #1 IC12711__dbus_12_A(D12in, n_IC12711__dbus_12_A_I); // IC12711__dbus_12.A @(-1750.06,-134.62)
+  not #6 IC12711__dbus_12_A(D12in, n_IC12711__dbus_12_A_I); // IC12711__dbus_12.A @(-1750.06,-134.62)
   not #1 IC12711__dbus_12_B(n_IC12711__dbus_12_B_O, D12); // IC12711__dbus_12.B @(-1831.34,-134.62)
   not #1 IC12711__dbus_12_C(n_IC12711__dbus_12_C_O, n_IC12711__dbus_12_B_O); // IC12711__dbus_12.C @(-1811.02,-134.62)
   not #1 IC12711__dbus_12_D(n_IC12711__dbus_12_D_O, n_IC12711__dbus_12_C_O); // IC12711__dbus_12.D @(-1790.7,-134.62)
-  not #1 IC12711__dbus_13_A(D13in, n_IC12711__dbus_13_A_I); // IC12711__dbus_13.A @(-1750.06,-134.62)
+  not #6 IC12711__dbus_13_A(D13in, n_IC12711__dbus_13_A_I); // IC12711__dbus_13.A @(-1750.06,-134.62)
   not #1 IC12711__dbus_13_B(n_IC12711__dbus_13_B_O, D13); // IC12711__dbus_13.B @(-1831.34,-134.62)
   not #1 IC12711__dbus_13_C(n_IC12711__dbus_13_C_O, n_IC12711__dbus_13_B_O); // IC12711__dbus_13.C @(-1811.02,-134.62)
   not #1 IC12711__dbus_13_D(n_IC12711__dbus_13_D_O, n_IC12711__dbus_13_C_O); // IC12711__dbus_13.D @(-1790.7,-134.62)
-  not #1 IC12711__dbus_14_A(D14in, n_IC12711__dbus_14_A_I); // IC12711__dbus_14.A @(-1750.06,-134.62)
+  not #6 IC12711__dbus_14_A(D14in, n_IC12711__dbus_14_A_I); // IC12711__dbus_14.A @(-1750.06,-134.62)
   not #1 IC12711__dbus_14_B(n_IC12711__dbus_14_B_O, D14); // IC12711__dbus_14.B @(-1831.34,-134.62)
   not #1 IC12711__dbus_14_C(n_IC12711__dbus_14_C_O, n_IC12711__dbus_14_B_O); // IC12711__dbus_14.C @(-1811.02,-134.62)
   not #1 IC12711__dbus_14_D(n_IC12711__dbus_14_D_O, n_IC12711__dbus_14_C_O); // IC12711__dbus_14.D @(-1790.7,-134.62)
-  not #1 IC12711__dbus_15_A(D15in, n_IC12711__dbus_15_A_I); // IC12711__dbus_15.A @(-1750.06,-134.62)
+  not #6 IC12711__dbus_15_A(D15in, n_IC12711__dbus_15_A_I); // IC12711__dbus_15.A @(-1750.06,-134.62)
   not #1 IC12711__dbus_15_B(n_IC12711__dbus_15_B_O, D15); // IC12711__dbus_15.B @(-1831.34,-134.62)
   not #1 IC12711__dbus_15_C(n_IC12711__dbus_15_C_O, n_IC12711__dbus_15_B_O); // IC12711__dbus_15.C @(-1811.02,-134.62)
   not #1 IC12711__dbus_15_D(n_IC12711__dbus_15_D_O, n_IC12711__dbus_15_C_O); // IC12711__dbus_15.D @(-1790.7,-134.62)
-  not #1 IC12711__dbus_2_A(D2in, n_IC12711__dbus_2_A_I); // IC12711__dbus_2.A @(-1750.06,-134.62)
+  not #6 IC12711__dbus_2_A(D2in, n_IC12711__dbus_2_A_I); // IC12711__dbus_2.A @(-1750.06,-134.62)
   not #1 IC12711__dbus_2_B(n_IC12711__dbus_2_B_O, D2); // IC12711__dbus_2.B @(-1831.34,-134.62)
   not #1 IC12711__dbus_2_C(n_IC12711__dbus_2_C_O, n_IC12711__dbus_2_B_O); // IC12711__dbus_2.C @(-1811.02,-134.62)
   not #1 IC12711__dbus_2_D(n_IC12711__dbus_2_D_O, n_IC12711__dbus_2_C_O); // IC12711__dbus_2.D @(-1790.7,-134.62)
-  not #1 IC12711__dbus_3_A(D3in, n_IC12711__dbus_3_A_I); // IC12711__dbus_3.A @(-1750.06,-134.62)
+  not #6 IC12711__dbus_3_A(D3in, n_IC12711__dbus_3_A_I); // IC12711__dbus_3.A @(-1750.06,-134.62)
   not #1 IC12711__dbus_3_B(n_IC12711__dbus_3_B_O, D3); // IC12711__dbus_3.B @(-1831.34,-134.62)
   not #1 IC12711__dbus_3_C(n_IC12711__dbus_3_C_O, n_IC12711__dbus_3_B_O); // IC12711__dbus_3.C @(-1811.02,-134.62)
   not #1 IC12711__dbus_3_D(n_IC12711__dbus_3_D_O, n_IC12711__dbus_3_C_O); // IC12711__dbus_3.D @(-1790.7,-134.62)
-  not #1 IC12711__dbus_4_A(D4in, n_IC12711__dbus_4_A_I); // IC12711__dbus_4.A @(-1750.06,-134.62)
+  not #6 IC12711__dbus_4_A(D4in, n_IC12711__dbus_4_A_I); // IC12711__dbus_4.A @(-1750.06,-134.62)
   not #1 IC12711__dbus_4_B(n_IC12711__dbus_4_B_O, D4); // IC12711__dbus_4.B @(-1831.34,-134.62)
   not #1 IC12711__dbus_4_C(n_IC12711__dbus_4_C_O, n_IC12711__dbus_4_B_O); // IC12711__dbus_4.C @(-1811.02,-134.62)
   not #1 IC12711__dbus_4_D(n_IC12711__dbus_4_D_O, n_IC12711__dbus_4_C_O); // IC12711__dbus_4.D @(-1790.7,-134.62)
-  not #1 IC12711__dbus_5_A(D5in, n_IC12711__dbus_5_A_I); // IC12711__dbus_5.A @(-1750.06,-134.62)
+  not #6 IC12711__dbus_5_A(D5in, n_IC12711__dbus_5_A_I); // IC12711__dbus_5.A @(-1750.06,-134.62)
   not #1 IC12711__dbus_5_B(n_IC12711__dbus_5_B_O, D5); // IC12711__dbus_5.B @(-1831.34,-134.62)
   not #1 IC12711__dbus_5_C(n_IC12711__dbus_5_C_O, n_IC12711__dbus_5_B_O); // IC12711__dbus_5.C @(-1811.02,-134.62)
   not #1 IC12711__dbus_5_D(n_IC12711__dbus_5_D_O, n_IC12711__dbus_5_C_O); // IC12711__dbus_5.D @(-1790.7,-134.62)
-  not #1 IC12711__dbus_6_A(D6in, n_IC12711__dbus_6_A_I); // IC12711__dbus_6.A @(-1750.06,-134.62)
+  not #6 IC12711__dbus_6_A(D6in, n_IC12711__dbus_6_A_I); // IC12711__dbus_6.A @(-1750.06,-134.62)
   not #1 IC12711__dbus_6_B(n_IC12711__dbus_6_B_O, D6); // IC12711__dbus_6.B @(-1831.34,-134.62)
   not #1 IC12711__dbus_6_C(n_IC12711__dbus_6_C_O, n_IC12711__dbus_6_B_O); // IC12711__dbus_6.C @(-1811.02,-134.62)
   not #1 IC12711__dbus_6_D(n_IC12711__dbus_6_D_O, n_IC12711__dbus_6_C_O); // IC12711__dbus_6.D @(-1790.7,-134.62)
-  not #1 IC12711__dbus_7_A(D7in, n_IC12711__dbus_7_A_I); // IC12711__dbus_7.A @(-1750.06,-134.62)
+  not #6 IC12711__dbus_7_A(D7in, n_IC12711__dbus_7_A_I); // IC12711__dbus_7.A @(-1750.06,-134.62)
   not #1 IC12711__dbus_7_B(n_IC12711__dbus_7_B_O, D7); // IC12711__dbus_7.B @(-1831.34,-134.62)
   not #1 IC12711__dbus_7_C(n_IC12711__dbus_7_C_O, n_IC12711__dbus_7_B_O); // IC12711__dbus_7.C @(-1811.02,-134.62)
   not #1 IC12711__dbus_7_D(n_IC12711__dbus_7_D_O, n_IC12711__dbus_7_C_O); // IC12711__dbus_7.D @(-1790.7,-134.62)
-  not #1 IC12711__dbus_8_A(D8in, n_IC12711__dbus_8_A_I); // IC12711__dbus_8.A @(-1750.06,-134.62)
+  not #6 IC12711__dbus_8_A(D8in, n_IC12711__dbus_8_A_I); // IC12711__dbus_8.A @(-1750.06,-134.62)
   not #1 IC12711__dbus_8_B(n_IC12711__dbus_8_B_O, D8); // IC12711__dbus_8.B @(-1831.34,-134.62)
   not #1 IC12711__dbus_8_C(n_IC12711__dbus_8_C_O, n_IC12711__dbus_8_B_O); // IC12711__dbus_8.C @(-1811.02,-134.62)
   not #1 IC12711__dbus_8_D(n_IC12711__dbus_8_D_O, n_IC12711__dbus_8_C_O); // IC12711__dbus_8.D @(-1790.7,-134.62)
-  not #1 IC12711__dbus_9_A(D9in, n_IC12711__dbus_9_A_I); // IC12711__dbus_9.A @(-1750.06,-134.62)
+  not #6 IC12711__dbus_9_A(D9in, n_IC12711__dbus_9_A_I); // IC12711__dbus_9.A @(-1750.06,-134.62)
   not #1 IC12711__dbus_9_B(n_IC12711__dbus_9_B_O, D9); // IC12711__dbus_9.B @(-1831.34,-134.62)
   not #1 IC12711__dbus_9_C(n_IC12711__dbus_9_C_O, n_IC12711__dbus_9_B_O); // IC12711__dbus_9.C @(-1811.02,-134.62)
   not #1 IC12711__dbus_9_D(n_IC12711__dbus_9_D_O, n_IC12711__dbus_9_C_O); // IC12711__dbus_9.D @(-1790.7,-134.62)
@@ -5358,9 +5362,9 @@ module denise8373_sheet1(
   tranif1 mx10(HCMP3, gnd, H6); // @(-751.84,406.4)
   tranif1 mx11(HCMP4, gnd, H6_n); // @(-741.68,396.24)
   tranif1 mx12(HCMP1, gnd, H5); // @(-772.16,383.54)
-  tranif1 mx13(HCMP2, gnd, H5_n); // @(-762.0,373.38)
-  tranif1 mx14(HCMP3, gnd, H5_n); // @(-751.84,373.38)
-  tranif1 mx15(HCMP4, gnd, H5_n); // @(-741.68,373.38)
+  tranif1 mx13(HCMP2, gnd, H5); // @(-762.0,373.38) (row relabelled, see fixups)
+  tranif1 mx14(HCMP3, gnd, H5); // @(-751.84,373.38) (row relabelled, see fixups)
+  tranif1 mx15(HCMP4, gnd, H5); // @(-741.68,373.38) (row relabelled, see fixups)
   tranif1 mx16(HCMP1, gnd, H4); // @(-772.16,360.68)
   tranif1 mx17(HCMP2, gnd, H4_n); // @(-762.0,350.52)
   tranif1 mx18(HCMP3, gnd, H4_n); // @(-751.84,350.52)
@@ -5883,6 +5887,12 @@ module denise8373_sheet1(
   assign #1 HRES = n_HRES_raw & ~SHRES;
   // PATCH lores N-bank playfield bits only when the playfield is in front (fixups.CNI_GATE)
   assign #1 n_CNI_EN = HS_RES_n & n_8H_Q2; // @(706.12,715)
+  // PATCH clock generator: inverter missing in front of C7M1/C7M2/CK1/CK2 (fixups.C7M_INV)
+  not #1 fx_c7m_inv(n_C7M_inv, n_IC12723_F_I);
+  // PATCH SHRES priority: second pixel lanes only for p2/p3, PF2P for p0 (fixups.P23_LANES, P0_PF2P)
+  assign #1 n_P23_none = ~(n_IC11966_A_O | n_IC11966_B_O);
+  assign #1 n_P23_no45 = ~(n_IC11966_B_O);
+  assign #1 n_8FQ1 = n_8FQ1_raw | S_HRES;
   // sprites 1-7 (gen/blk_sprite.v, copies of sprite 0; see replace_spec.SPRITE_BLOCKS)
   spr_ctl uspr_ctl1(.C7M2(C7M2), .CAS2(CAS2), .D0in(D0in), .D1in(D1in), .D2in(D2in), .D3in(D3in), .D4in(D4in), .D5in(D5in), .D6in(D6in), .D7in(D7in), .H0(H0), .H1(H1), .H2(H2), .H3(H3), .H4(H4), .H5(H5), .H6(H6), .H7(H7), .H8(H8), .cSPR0CTL(cSPR1CTL), .cSPR0DATA(cSPR1DATA), .cSPR0POS(cSPR1POS), .isSPR0(isSPR1), .is_SPR0(is_SPR1));
   spr_data uspr_data1(.C7M1(C7M1), .C7M2(C7M2), .D0in(D0in), .D10in(D10in), .D11in(D11in), .D12in(D12in), .D13in(D13in), .D14in(D14in), .D15in(D15in), .D1in(D1in), .D2in(D2in), .D3in(D3in), .D4in(D4in), .D5in(D5in), .D6in(D6in), .D7in(D7in), .D8in(D8in), .D9in(D9in), .S0_A14(S1_A14), .S0_A15(S1_A15), .S0_B14(S1_B14), .S0_B15(S1_B15), .S_HRES(S_HRES), .cSPR0DATA(cSPR1DATA), .cSPR0DATB(cSPR1DATB), .is_SPR0(is_SPR1));

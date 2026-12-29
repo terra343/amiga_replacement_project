@@ -9,7 +9,7 @@ module tb_replay;
   reg [8:1] rga = 8'hff;
   reg [15:0] dbo = 16'h0000; reg den = 0;
   wire [15:0] D = den ? dbo : 16'hzzzz;
-  wire C7M = c7m, CDAC = cdac, CAS_n = cas;
+  wire C7M = ~c7m, CDAC = cdac, CAS_n = cas;
   wire [8:1] RGA = rga;
   // input pins: +mouse=<hex> one value per slot: bits 7:0 {joy1V, joy1H, joy0V, joy0H} x {Q, P} logical
   // mouse phases, each pin carrying Q while CAS# is high and P while it is low (external 74LS157 on
@@ -33,7 +33,7 @@ module tb_replay;
     .VBB(VBB), .ZD_n(ZD_n));
 
   // 7M period 141 ns (7.09 MHz); CDAC lags 7M by 90 degrees; CCK = 7M / 2
-  // c7m here is the inverse of the real C7M pin, as the netlist needs it (see PIPELINE.md, Pins and clocks)
+  // c7m is the inverse of the C7M pin: CCK changes as the pin falls (see PIPELINE.md, Pins and clocks)
   initial begin #20; forever #70.5 c7m = ~c7m; end
   initial begin #55.25; forever #70.5 cdac = ~cdac; end
   always @(posedge c7m) cas <= ~cas;
@@ -63,9 +63,13 @@ module tb_replay;
     if (mk[slot]) begin $display("%8t slot %4d  mark row %0d", $time, slot, mk[slot] - 1); $fflush; end
     if (slot > 0 && isrd(sch[slot - 1][24:16])) begin #120 $display("%8t slot %4d  RD %h %h %h", $time, slot - 1, sch[slot - 1][24:16], d_end, D); end
   end
+  // the data stays on the bus until CCK and C7M have both changed again: the chip reopens its data latch there
+  // while VHPOSW still loads the H counter, and would load whatever the bus has by then
+  reg wr = 0;
+  always @(negedge cas) #10 den <= wr;
   always @(posedge cas) begin
-    #5 den <= 0;
-    #35 dbo <= sch[slot][15:0]; den <= (sch[slot][24:16] != 9'h1fe) && !isrd(sch[slot][24:16]); slot <= slot + 1;
+    #40 wr = (sch[slot][24:16] != 9'h1fe) && !isrd(sch[slot][24:16]);
+    if (wr) begin dbo <= sch[slot][15:0]; den <= 1; end slot <= slot + 1;
     if (slot >= nslots) begin $display("%8t end rgb %h %b x%0d", $time, last[11:0], last[12], cnt); $finish; end
   end
 

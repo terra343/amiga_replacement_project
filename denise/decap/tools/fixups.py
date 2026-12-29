@@ -84,6 +84,9 @@ PIN_RENAME.update({('IC11552', 'n_8JQ2'): 'n_8JQ3', ('IC11573', 'n_8JQ3'): 'n_8J
 # p1 <- ST1 (IC11947): swapped.  In lores and hires M is not addressed (CMA = 0)
 # and the pixel's key never reached ZD.
 PIN_RENAME.update({('IC11946', 'MT1'): 'ST1', ('IC11947', 'ST1'): 'MT1'})
+# The N-port select of p1 and p2 is crossed as well: 8D_Q3 (sprite in front at p1, latch IC11936)
+# goes to p2's mux IC11948 and 8G_Q0 (sprite in front at p2, IC11937) to p1's IC11947.  Layout: not crossed.
+PIN_RENAME.update({('IC11947', 'n_IC11937_G_1_Q'): 'n_IC11936_G_1_Q', ('IC11948', 'n_IC11936_G_1_Q'): 'n_IC11937_G_1_Q'})
 
 PIN_RENAME.update({('IC12015', 'XC3'): 'XC0', ('IC12016', 'XC2'): 'XC1',
                    ('IC12017', 'XC1'): 'XC2', ('IC12018', 'XC0'): 'XC3'})
@@ -179,3 +182,35 @@ MUX_PERM = {'n_9OQ1': [1, 0, 3, 2]}
 # Lisa's horiz has HCNTS (set) for this one cell and HCNTR (reset) for the rest: the strobe sets H to 2.
 # Seen on an A500+ too: with 0, sprites are 2 lores pixels late against copper colour writes.
 HC_SET = ('IC12566_C', 'HC_CLR')
+
+# ---------------------------------------------------------------- from the 8373R4 layout (gds/README.md)
+#
+# Clock generator.  C7M1 (layout F02) is high while the C7M pin is high, C7M2 (F01) while it is low, and
+# C7M20 (C7MI, the first half of a pixel at the pads) is in phase with C7M1.  As drawn C7M1/C7M2/CK1/CK2 come
+# out inverted against the pin and against C7M10/C7M20: an inverter is missing between the pin and the gates
+# IC12739.C, IC12736.F and IC12740.A.  CDAC1 (NCDACI) is high with the CDAC pin; as drawn it is the inverse.
+# With the drawn clocks the testbench had to invert C7M, the pads ran half a C7M cycle late against
+# everything clocked by C7M1/C7M2 (BST#), and ZD# went to GAUD a lores pixel after RGB went black.
+C7M_INV = 'n_C7M_inv'
+PIN_RENAME.update({(p, 'n_IC12723_F_I'): C7M_INV for p in ('IC12739', 'IC12736', 'IC12740')})
+PIN_RENAME.update({('IC12737', 'n_IC12737_C_I0'): 'n_IC12737_B_I1', ('IC12737', 'n_IC12737_B_I1'): 'n_IC12737_C_I0'})
+# The CBL# delay (five stages, 1b) is drawn on C7M10/C7M20; in the layout it runs on F02/F01 like the rest.
+for _k in range(12726, 12736):
+    PIN_RENAME.update({(f'IC{_k}', 'C7M10'): 'C7M1', (f'IC{_k}', 'C7M20'): 'C7M2'})
+
+# Horizontal comparators HCMP2-4 (5a): bit 5 is drawn on the wrong row.  Drawn $72, $30, $7D; layout: burst
+# ends at $52, blank runs from $10 to $5D.  (column, drawn row) -> row
+MATRIX_ROW = {(c, 'H5_n'): 'H5' for c in ('HCMP2', 'HCMP3', 'HCMP4')}
+
+# SHRES priority (8l, 8f).  p2/p3 (IC11974) look only at the lanes of the second pixel: SAB6|SAB7 and
+# SAB4|SAB5, not at the whole chain IC11967/IC11968, which has the first pixel's lanes 0-3 in it.
+P23_LANES = {'n_IC11960_C_O': ('n_P23_none', 'n_IC11966_A_O | n_IC11966_B_O'),
+             'n_IC11960_D_O': ('n_P23_no45', 'n_IC11966_B_O')}
+P23_GATE = 'IC11974'
+# n_8FQ1 (p0 compares with PF2P) is forced in SHRES like n_8FQ0 (p1): layout SHR_PR#1461 is in both gates.
+P0_PF2P = ('IC12158', 'n_8FQ1')
+
+# The gate resistors of the five ZD output switches (9O) let an enable through that changes with the clock edge.
+# Everywhere else the gate holds while the clock is high (lib/primitives.v bootstrap): the bitplane load strobes
+# would load twice otherwise, and the layout does not.
+ZD_GATES = r'R3174|R3175|R3188|R3189|R3190'

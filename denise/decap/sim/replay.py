@@ -14,7 +14,7 @@
       display enable and BRDRBLNK lines (COLOR00 is not black, so blank and border show).
   replay.py run <outdir> [--no-netlist]
       Runs both models (netlist about 17 s per line in Icarus; reuses net.log with --no-netlist)
-      and compares.
+      and compares. ZD pixels right at a BPLCON0/BPLCON3 write are counted, not failed (write_edges).
   replay.py compare <outdir>
   replay.py regress [dir]
       denise.v only (under a minute): every stored schedule in sim/regress/ against its stored netlist
@@ -26,7 +26,7 @@
       edge (ps, 0..17624), --start which of the 16 edges in a CCK it starts on.
 
 Every write lands in the same CCK slot for both models. Rows are compared at 1432 SHRES pixels
-(28 MHz) from the row's STRHOR. The two models' capture origins differ by a constant (DEN_OFF, -10
+(28 MHz) from the row's STRHOR. The two models' capture origins differ by a constant (DEN_OFF, -12
 SHRES pixels); the comparison searches the best shift per row and a row only passes
 at that shift, so a pipeline that is off in one mode shows up as a wrong shift.
 Colours the schedule never writes are zeroed first (they are X in the netlist).
@@ -43,7 +43,7 @@ W, HPX = 716, 70.5
 NETLIST = [] if os.environ.get('NETLIST') == '0' else ['-DNETLIST_LDAT'] + (['-DNETLIST_HC0'] if os.environ.get('HC0') == '1' else [])  # HC0=1: logs from before 2026-12-27's H reset fix
 # capture origin of denise.v against the netlist, in hires pixels (k SHRES pixels each): constant,
 # the latency of src/ecs8373.v
-DEN_OFF = -5.0
+DEN_OFF = -6.0
 
 
 READS = (0x00a, 0x00c, 0x00e, 0x07c)      # JOY0DAT, JOY1DAT, CLXDAT, DENISEID
@@ -254,6 +254,11 @@ def load(out):
     nbst, dbst = {}, {}
     for i, (tL, r) in enumerate(marks):
         net[r] = [at(tL + x * px + px / 2) for x in range(w)]
+        # After an X on ZD# the pad shows a leftover level for one C7M half (seen while a latch has not been
+        # written since power-up).  Not a value to compare.
+        z = [p[1] for p in net[r]]
+        for x in range(1, w):
+            if z[x] is not None and (z[x - 1] is None or x > 1 and z[x - 2] is None): net[r][x] = (net[r][x][0], None)
         if bev and brows:     # burst active: netlist BST# = 0, denise.v burst = 1
             nb = [bat(tL + x * px + px / 2) for x in range(w)]
             nbst[r] = [None if v not in '01' else v == '0' for v in nb]
@@ -269,10 +274,24 @@ def load(out):
     return [r for t, r in marks], net, den, nrd, drd
 
 
+def write_edges(out):
+    """{row: SHRES pixels around a BPLCON0/BPLCON3 write}.  ZD# follows these registers through open switches,
+    in the C7M half in which the write lands.  The netlist has the data on the bus early in the slot, a real Agnus
+    only 50 ns before CCK rises and denise.v takes it there, so ZD# may be up to 2 pixels late."""
+    s = [int(l[:3], 16) for l in open(f'{out}/sched.hex')]
+    m = [int(l, 16) for l in open(f'{out}/marks.hex')]
+    res = {}
+    for i0, r in ((i, v - 1) for i, v in enumerate(m) if v):
+        res[r] = {8 * (i - i0) + 12 + k for i in range(max(0, i0 - 2), min(len(s), i0 + 180)) if s[i] in (0x100, 0x106)
+                  for k in range(-2, 4)}
+    return res
+
+
 def compare(out, quiet=False):
     """A row passes at shift -8k (k SHRES px per hires px) with no RGB or ZD difference wherever the
     netlist is known. Reads (JOYxDAT, CLXDAT, DENISEID) must agree in order."""
     order, net, den, nrd, drd = load(out)
+    edges = write_edges(out)
     # a line with STRLONG and no STRHOR before it: Agnus never sends that (STRLONG only follows
     # STRHOR on a long line), so such rows (older fuzz sets) are not compared
     if os.path.exists(f'{out}/cases.json'):
@@ -294,6 +313,9 @@ def compare(out, quiet=False):
         xs = [x for x in range(W) if 0 <= x + s0 < W]
         miss = [x for x in xs if n[x][0] is not None and d[x + s0][0] != n[x][0]]
         zmiss = [x for x in xs if n[x][1] is not None and d[x + s0][1] is not None and d[x + s0][1] != n[x][1]]
+        edge = [x for x in zmiss if x in edges[r]]
+        compare.edge += len(edge)
+        zmiss = [x for x in zmiss if x not in edges[r]]
         nb, db = load.bst[0].get(r), load.bst[1].get(r)
         bmiss = [x for x in xs if nb and nb[x] is not None and nb[x] != db[x + s0]] if nb else []
         ok = not miss and not zmiss and not bmiss
@@ -312,6 +334,9 @@ def compare(out, quiet=False):
     return bad + len(rbad) + (len(nrd) != len(drd)), res
 
 
+compare.edge = 0      # ZD pixels let through as write edges
+
+
 def regress(top, jobs=os.cpu_count()):
     import contextlib, io
     top = os.path.abspath(top)
@@ -323,7 +348,8 @@ def regress(top, jobs=os.cpu_count()):
         with contextlib.redirect_stdout(io.StringIO()) as f: n, res = compare(d, quiet=True)
         rows += len(res); bad += n
         if n: print(f.getvalue(), end='')
-    print(f'{rows} rows in {len(dirs)} schedules: ' + ('ALL AGREE' if not bad else f'{bad} failures'))
+    print(f'{rows} rows in {len(dirs)} schedules: ' + ('ALL AGREE' if not bad else f'{bad} failures')
+          + f' ({compare.edge} ZD pixels at BPLCON0/3 writes let through)')
     return bad
 
 
@@ -341,7 +367,7 @@ def pins(top, plls=(8800,), starts=(0,), only=None, jit=0, jobs=os.cpu_count()):
         for s in starts:
             for d in dirs:
                 src, o = f'{top}/{d}', f'{b}/pins/{d}_{p}_{s}'; os.makedirs(o, exist_ok=True)
-                for f in ('net.log', 'cases.json'):
+                for f in ('net.log', 'cases.json', 'sched.hex', 'marks.hex'):
                     if os.path.exists(f'{src}/{f}'): shutil.copy(f'{src}/{f}', o)
                 ns, nr = open(f'{src}/info.txt').read().split()
                 cmds.append(([f'{b}/pobj/Vpins_tb', f'+sched={src}/sched.hex', f'+marks={src}/marks.hex', f'+mouse={src}/mouse.hex',

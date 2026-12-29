@@ -9,7 +9,7 @@ module tb_joy;
   reg [8:1] rga = 8'hff;
   reg [15:0] dbo = 16'h0000; reg den = 0;
   wire [15:0] D = den ? dbo : 16'hzzzz;
-  wire C7M = c7m, CDAC = cdac, CAS_n = cas, CBL_n = 1'b1;
+  wire C7M = ~c7m, CDAC = cdac, CAS_n = cas, CBL_n = 1'b1;
   wire [8:1] RGA = rga;
   // quadrature state per counter: [0]=joy0 H, [1]=joy0 V, [2]=joy1 H, [3]=joy1 V; ph = {Q, P}
   reg [1:0] ph [0:3];

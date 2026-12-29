@@ -7,7 +7,7 @@ module tb_line;
   reg [8:1] rga = 8'hff;
   reg [15:0] dbo = 16'h0000; reg den = 0;
   wire [15:0] D = den ? dbo : 16'hzzzz;
-  wire C7M = c7m, CDAC = cdac, CAS_n = cas, CBL_n = 1'b1;
+  wire C7M = ~c7m, CDAC = cdac, CAS_n = cas, CBL_n = 1'b1;
   wire [8:1] RGA = rga;
   wire M0H = 1, M0V = 1, M1H = 1, M1V = 1;
   wire VBB, BST_n, ZD_n;
