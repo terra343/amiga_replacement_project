@@ -22,4 +22,4 @@ On the v0.5 Gerbers, no pin of the socket is connected to the ground of the boar
 - [What the layout showed](decap/README.md)
 - [Specification](gary-specification.txt), corrected against the layout
 
-The older design for a Xilinx XC9572XL (`Gary.v`, schematic and Gerbers) is in the git history, up to commit `bc74c03`.
+The older design for a Xilinx XC9572XL is in the git history: `Gary.v` up to commit `9466b06`, schematic and Gerbers up to `bc74c03`.
