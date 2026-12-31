@@ -27,6 +27,11 @@ Revision History
                 Moved timing diagrams to Appendix A
                 Added Amiga A2000 PAL Equations to Appendix B
                 Fixed up memory banks as per real internal logic
+2026-Dec-31:    Corrected against the layout of the 5719R4
+                Pins 8 and 9 were swapped. Pin 40 is not connected
+                Open drain are pins 2, 41, 42 and 43 only
+                /HLT follows /KRES. Clock is $DC0000 to $DDFFFF
+                /BGACK, /OVR, XRDY, /BLISS, buffers and decoding revised
 
 1. DEFINITION
 
@@ -52,8 +57,8 @@ Revision History
        /KRES --| 5              44 |-- DKWEB
          Vcc --| 6              43 |-- /DTACK
         /MTR --| 7              42 |-- /HLT
-       /DKWD --| 8              41 |-- /RST
-       /DKWE --| 9              40 |-- GND
+        DKWE --| 8              41 |-- /RST
+       /DKWD --| 9              40 |-- n/c
         /LDS --| 10             39 |-- A23
         /UDS --| 11             38 |-- A22
          R/W --| 12  CSG 5719   37 |-- A21
@@ -78,14 +83,14 @@ Revision History
         PIN     NAME    TYPE    DESCRIPTION
         ---     ----    ----    --------------------------
         1       GND     PWR     Common ground supply
-        2       /VPA    OUT     Valid peripheral address 
-        3       /OEL    OUT OC  Enable video bus read buffers
-        4       /OEB    OUT OC  Enable video bus output buffers
+        2       /VPA    OUT OD  Valid peripheral address 
+        3       /OEL    OUT     Enable video bus read buffers
+        4       /OEB    OUT     Enable video bus output buffers
         5       /KRES   IN      Power-up/Keybd Reset 
         6       Vcc     PWR     Common 5V supply
         7       /MTR    IN      Disk motor enable 
-        8       /DKWD   IN      Disk write data
-        9       /DKWE   IN      Disk write enable
+        8       DKWE    IN      Disk write enable
+        9       /DKWD   IN      Disk write data
         10      /LDS    IN      68000 lower byte data strobe
         11      /UDS    IN      68000 upper byte data strobe
         12      R/W     IN      68000 write enable
@@ -116,18 +121,17 @@ Revision History
         37      A21     IN      68000 CPU Address
         38      A22     IN      68000 CPU Address
         39      A23     IN      68000 CPU Address
-        40      GND     PWR     Internally not connected
-        41      /RST    OUT OC  68000 reset
-        42      /HLT    OUT OC  68000 halt
-        43      /DTACK  OUT TS  Data transfer acknowledge (tri-state)
-        44      DKWEB   OUT OC  Disk write enable buffered
-        45      DKWDB   OUT OC  Disk write data buffered
-        46      MTRON   OUT OC  Latched disk motor on /SEL 
-        47      MTRX    OUT OC  Buffered /MTR
+        40      n/c             Not connected inside
+        41      /RST    I/O OD  68000 reset, also read back
+        42      /HLT    OUT OD  68000 halt
+        43      /DTACK  OUT OD  Data transfer acknowledge
+        44      DKWEB   OUT     Disk write enable buffered
+        45      DKWDB   OUT     Disk write data buffered
+        46      MTRON   OUT     Latched disk motor on /SEL 
+        47      MTRX    OUT     Buffered /MTR
         48      Vcc     PWR     Common 5V supply
 
-                            OC Open Collector
-                            TS Tri-Stated
+                            OD Open Drain
 
   2.1 OPERATION DESCRIPTION
 
@@ -149,9 +153,11 @@ Revision History
         The onboard ROMs are selected in the address range $F80000 to $FFFFFF.
         The ROMs are also selected in the range from $000000 to $1FFFFF when
         the overlay input signal (OVL) is true (this allows the RESET
-        instructions to be contained in the ROMs).
+        instructions to be contained in the ROMs). Within that and in the
+        range from $E00000 to $FFFFFF, /ROMEN needs A20 = A19, so
+        $080000-$17FFFF and $E80000-$F7FFFF get a /DTACK but no /ROMEN.
 
-        Access to the onboard ROMs is zero-wait.
+        /DTACK is given as for Chip RAM, but without asking Agnus.
 
     2.1.4 CHIP RAM
 
@@ -168,7 +174,8 @@ Revision History
 
         There are two 8520 CIA ICs on the mainboard, referred to here as CIA0
         and CIA1. CIA0 is selected in the address range from $BFE000 to
-        $BFEFFF. CIA1 is selected from $BFD000 to $BFDFFF. Both CIAs are only
+        $BFEFFF. CIA1 is selected from $BFD000 to $BFDFFF. (Gary itself answers
+        all of $A00000 to $BFFFFF with /VPA, the rest is done outside.) Both CIAs are only
         8 bits wide, but respond as 16 bits for compatibility. In order to read
         the 8 bits, CIA0 must be read at an odd word address and CIA1 must be
         read at an even word address.
@@ -179,16 +186,17 @@ Revision History
 
     2.1.6 REAL TIME CLOCK (RTC)
     
-        The RTC is selected in the range from $DC0000 to $DCFFFF. It is
+        The RTC is selected in the range from $DC0000 to $DDFFFF. It is
         actually only 4 bits but respondsas 16-bits fo compatibility. In order
         to read the 4 bits, the RTC must be read at an odd word address.
 
-        Gary will add three additional wait states when accessing the RTC.
+        Gary gives /DTACK at once. Wait states have to come from XRDY.
 
     2.1.7 EXPANSION RAM
 
         Expansion RAM signal is externally pulled up.  The expansion RAM card
-        grounds this line.  This signal is used in the generation of /RAMEN. 
+        grounds this line.  This signal is used in the generation of /RAMEN.
+        With it, $C00000 to $C7FFFF is RAM. Without it, chip registers.
         
   2.2 SIGNAL DSCRIPTION
 
@@ -243,10 +251,13 @@ Revision History
         address range while /BLITis asserted. 
         
         /BLISS (BLitter Slowdown) output drives the custom chip blitter
-        slowdown input.  When the CPU address in BANK6 area, /BLISS is asserted. 
+        slowdown input.  It is asserted while the CPU waits for or has the
+        Chip RAM, and for any address in $C00000 to $DFFFFF.
 
         /BGACK (Bus Grant ACKnowledge) input indicates that an external DMA
-        devices has taken control of the processor busses. 
+        devices has taken control of the processor busses.  Selects for the
+        chip bus then wait until /AS has been low at an edge of CCK and after
+        that at a rising edge of CCKQ.
 
         /RAMEN (RAM Enable) output indicates that the CPU is accessing video
         bus RAM (this includes expansion RAM). 
@@ -272,8 +283,9 @@ Revision History
 
         /CLKRD /CLKWR (Real Time Clock Read/Write) outputs are the read/write
         enables used for data transfers to and from the the real time clock
-        circuit.  RTC clock transfers all have an additional three wait states
-        inserted before /DTACK.
+        circuit.
+
+        /HLT and /RST are pulled low by /KRES. /HLT does not follow /RST.
 
         MTRON is the signal that tells the floppy motor to turn on. It it the
         /MTR input latched by the /SEL  input. MTRON is gauranteed negated when
@@ -305,15 +317,18 @@ Revision History
         b100        8xxxxx-9xxxxx           Zorro Bank 4 |
 
         b101        Axxxxx-Bxxxxx
-        b---1_111x  BExxxx-BFxxxx           CIA Chip Access (VPA)
+                                            CIA Chip Access (VPA)
 
         b110        Cxxxxx-Dxxxxx
-        b---0_xxxx  C0xxxx-CFxxxx           Ranger RAM (1MB)
-        b---1_0xxx  D0xxxx-D7xxxx           Ranger RAM (512KB)
-        b---1_1100  DCxxxx                  Real Time Clock (RTCWD/RD)
-        b---1_1111  DFxxxx                  Custom Chip Access (RGAEN)
+        b---0_0xxx  C0xxxx-C7xxxx           Ranger RAM (RAMEN if EXRAM=L) or
+                                            Custom Chip Access (REGEN)
+        b---0_1xxx  C8xxxx-CFxxxx           Custom Chip Access (REGEN)
+        b---1_0xxx  D0xxxx-D7xxxx           Custom Chip Access (REGEN)
+        b---1_10xx  D8xxxx-DBxxxx           Nothing (DTACK only)
+        b---1_110x  DCxxxx-DDxxxx           Real Time Clock (CLKRD/WR)
+        b---1_111x  DExxxx-DFxxxx           Custom Chip Access (REGEN)
 
-        b111        Exxxxx-Fxxxxx           Kickstart (ROMEN if OVL=L)
+        b111        Exxxxx-Fxxxxx           Kickstart (ROMEN if A20=A19)
 
         The /DTACK circuit has to generate /DTACK for all onboard devices and
         also for expansion space (to avoid system hangs). ROM, RAM and custom

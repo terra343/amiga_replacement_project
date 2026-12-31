@@ -1,0 +1,49 @@
+# Pins of the 5719 on the Xander board (amiga48dip, Rev 0.5)
+                       # PIN 1  GND
+set_io VPA_n    M7     # PIN 2
+set_io OEL_n    L8     # PIN 3
+set_io OEB_n    P5     # PIN 4
+set_io KRES_n   M6     # PIN 5
+                       # PIN 6  5V
+set_io MTR_n    L6     # PIN 7
+set_io DKWE     P3     # PIN 8
+set_io DKWD_n   M3     # PIN 9
+set_io LDS_n    P2     # PIN 10
+set_io UDS_n    M4     # PIN 11
+set_io RW       L4     # PIN 12
+set_io AS_n     A1     # PIN 13
+set_io BGACK_n  A2     # PIN 14
+set_io BLIT_n   A3     # PIN 15
+set_io SEL0_n   C4     # PIN 16
+                       # PIN 17 5V
+set_io REGEN_n  C5     # PIN 18
+set_io BLISS_n  A5     # PIN 19
+set_io RAMEN_n  C6     # PIN 20
+set_io ROMEN_n  A6     # PIN 21
+set_io CLKRD_n  C7     # PIN 22
+set_io CLKWR_n  A7     # PIN 23
+                       # PIN 24 GND
+set_io LATCH    A10    # PIN 25
+set_io CDAC_n   C10    # PIN 26
+set_io CCKQ     A11    # PIN 27
+set_io CCK      C11    # PIN 28
+set_io OVR_n    A12    # PIN 29
+set_io OVL      C12    # PIN 30
+set_io XRDY     B14    # PIN 31
+set_io EXRAM_n  D12    # PIN 32
+set_io A[17]    C14    # PIN 33
+set_io A[18]    D14    # PIN 34
+set_io A[19]    E12    # PIN 35
+set_io A[20]    F12    # PIN 36
+set_io A[21]    F14    # PIN 37
+set_io A[22]    G12    # PIN 38
+set_io A[23]    H11    # PIN 39
+                       # PIN 40 not connected
+set_io RST_n    K14    # PIN 41
+set_io HLT_n    J11    # PIN 42
+set_io DTACK_n  L14    # PIN 43
+set_io DKWEB    J12    # PIN 44
+set_io DKWDB    K12    # PIN 45
+set_io MTRON    G11    # PIN 46
+set_io MTRX     M9     # PIN 47
+                       # PIN 48 5V
