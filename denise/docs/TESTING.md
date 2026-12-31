@@ -1,19 +1,20 @@
 # How it is tested
 
 ```
-   transistor netlist of the 8373R4   <--- decap/, from the 6502.org dissection, corrected with
-        |                                  Commodore's own layout (decap/gds/)
+   transistor netlist of the 8373R4   <--- decap/, from the 6502.org dissection, corrected
+        |                                  with Commodore's own layout (decap/gds/)
+        |
         | same register writes, all pins compared            make netlist-test
         v
-   denise.sv   and   top.sv with real pin timing
+   denise.sv and top.sv with real pin timing
         |
-        | signatures of all pins                              make test
+        | signatures of all pins                             make test
         v
    every later change to the design
         |
-        | place and route, clock speed                           make
+        | place and route, clock speed                       make
         v
-   denise.bin  ---->  a real A500+
+   denise.bin  ---->  a real Amiga
 ```
 
 **`make test`** needs only what is in the repository and takes under a minute:

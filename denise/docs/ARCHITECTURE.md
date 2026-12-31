@@ -1,7 +1,7 @@
 # How this Denise is built
 
 This is the place to start. It says what the chip does, how the design is divided, and why it is not
-a copy of the original's circuits. [TIMING.md](TIMING.md) covers clocks and pipeline,
+an exact copy of the original's circuits. [TIMING.md](TIMING.md) covers clocks and pipeline,
 [PIXELS.md](PIXELS.md) how a pixel gets its colour, [TESTING.md](TESTING.md) how we know it is right.
 
 ## What Denise does
@@ -11,15 +11,15 @@ from memory. **Denise** gets that data a word at a time, turns it into pixels, a
 on its pins.
 
 ```
-              +---------+   RGA: which register    +----------+
-              |         |------------------------->|          |---> RED, GRN, BLU (4 bits each)
-              |  Agnus  |                          |  Denise  |---> ZD     genlock
-              |         |---.                      |          |---> BURST  colour burst
-              +---------+   |                      +----------+
-                            v                        ^  ^   ^
-   chip RAM  <=========== DB, 16 bits ===============+  |   +--- CCK, C7M  clocks
-                                                        |
-                                            mice and joysticks
+              .---------.     RGA     .----------.
+              |         |------------>|          |---> RED, GRN, BLU (3x4 bits)
+              |  Agnus  |             |  Denise  |---> ZD genlock
+              |         |---.         |          |---> BURST colour burst
+              '---------'   |         '----------'
+                            v           ^  ^   ^
+   chip RAM  <===== DB, 16 bits========='  |   '--- CCK, C7M clocks
+                                           |
+                                    mice and joysticks
 ```
 
 Everything reaches Denise as a **register write**: control bits and colours from the CPU or the copper,
@@ -51,16 +51,16 @@ A picture is made of
 
 ```
  pins                                         denise.sv
- ----       +------------------------------------------------------------------------------+
+ ----       .------------------------------------------------------------------------------.
   RGA ----->| bus_interface --+-- regs: writes to flip-flops ----> all blocks              |
-  DB  <====>|       ^         +-- rams: the same, one clock later --> block RAMs           |
+  DB  <====>|       ^         '-- rams: the same, one clock later --> block RAMs           |
             |       | reads                                                                |
-  M0,M1 --->| mouse_ports     collisions <-------------------.       control_registers     |
+  M0,M1 --->| mouse_ports     collisions <-------------------.      control_registers      |
             |                      ^                         |          | BPLCON0-3        |
-            |                      | display                 |          v to all of these   |
+            |                      | display                 |          v to all of these  |
   CBL ----->| beam ---- hpos ---+--|------> bitplanes --+----+                             |
             |  |                |  |                    |    |                             |
-            |  |                +--|------> sprites ----|--+-'                             |
+            |  |                '--|------> sprites ----|--+-'                             |
             |  |                   |                    |  |                               |
             |  |                   |                    v  v                               |
             |  +--- display -------+----------------> layer_priority   who is in front     |
@@ -77,8 +77,8 @@ A picture is made of
             |  |                                        | 2 colours   v v                  |
             |  |                                        v           genlock ---------------|--> ZD
             |  +--- blank, long_line ---------------> pixel_output ------------------------|--> RGB
-            |  +--- burst -----------------------------------------------------------------|--> BURST
-            +------------------------------------------------------------------------------+
+            |  '--- burst -----------------------------------------------------------------|--> BURST
+            '------------------------------------------------------------------------------'
 ```
 
 `denise.sv` is only wiring, in this order.
@@ -91,10 +91,10 @@ A picture is made of
 | `dn_pkg.sv` | shared types, register addresses | |
 | `bus_interface.sv` | register bus | DENISEID |
 | `control_registers.sv` | mode bits | BPLCON0 to 3 |
-| `mouse_ports.sv`, `quadrature_counter.sv` | four counters | JOY0DAT, JOY1DAT, JOYTEST |
+| `mouse_ports.sv`,<br/>`quadrature_counter.sv` | four counters | JOY0DAT, JOY1DAT, JOYTEST |
 | `beam.sv` | horizontal position; blank, window, burst | STRxxx, VHPOSW, DIWxxx |
 | `bitplanes.sv` | words to pixels | BPL1DAT to BPL6DAT |
-| `sprites.sv`, `sprite_bank.sv` | the same for sprites | SPRxxxx |
+| `sprites.sv`,<br/>`sprite_bank.sv` | the same for sprites | SPRxxxx |
 | `collisions.sv` | what touched what | CLXCON, CLXDAT |
 | `layer_priority.sv` | what is in front | |
 | `colour_select.sv` | colour numbers | |
@@ -109,12 +109,11 @@ to know about, say, sprites is in the two sprite files.
 
 ## What is different from the chip
 
-The goal is the same pins at the same time, not the same circuit. An NMOS chip of 1990 and an FPGA are good
-at different things:
+While the design tries to adhere to the original design, the goal is the same pins at the same time, not the exact same circuit. An NMOS chip of 1990 and an FPGA are good at different things:
 
 | The 8373 | This design |
 |---|---|
-| Transparent latches on two clock phases | Flip-flops on **one clock**, with enables: `mid` and `last` of the cell |
+| Transparent latches on two clock phases | Flip-flops on **one clock**, with enables: `mid` and `last` of the cell. The few set/clear latches of the chip that matter are imitated with a flip-flop (`sr_latch`). |
 | Slow logic, all of it copied: 6 plane shifters, 8 sprites, each with its own registers and comparator | The clock is 8 times faster than a cell, so **one shifter does all planes** and two do the sprites, one after the other |
 | Registers next to the logic | Data words, shifters and palette in **block RAM**. That saves over 800 flip-flops |
 | One palette with three read ports | Three block RAMs with the same contents, as each has one read port |
@@ -123,9 +122,6 @@ at different things:
 
 The PLL is needed for more than speed: SHRES pixels last 35 ns, two clocks, and RGA and DB are only
 stable for short times that have to be hit.
-
-Size on the iCE40HX8K: about 1470 of 7680 logic cells (19%) and 16 of 32 block RAMs. It runs at about
-100 MHz and needs 57.
 
 ## One shifter for many
 
@@ -159,5 +155,3 @@ resolution in mid-line gives one or two cells that are half old and half new. Th
 `ctrl.shres` and `shres_q`, the same bit up to a cell later.
 
 In one place the design departs from the netlist of the chip on purpose: `LOAD_RACE` in `bitplanes.sv`.
-
-There is no AGA support. A first attempt is in the git history, before the rewrite of December 2026.

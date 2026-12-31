@@ -1,4 +1,4 @@
-// Generated from 8373r4_0_cheatsheet_first_pass.sch sheet 1 by decap/tools.  Do not edit.
+// Generated from 8373r4_0_cheatsheet_first_pass.sch sheet 1 by decap/tools. Do not edit.
 `timescale 1ns/100ps
 `default_nettype none
 module spr_ctl(
@@ -90,7 +90,7 @@ module spr_ctl(
   assign #1 isSPR0 = n_IC12429__spr0pos_6_C_O ? 1'b0 : 1'bz; // IC12498__spr0pos_6.A @(-228.6,815.34) 74*05 open-drain
   assign #1 isSPR0 = n_IC12429__spr0pos_7_C_O ? 1'b0 : 1'bz; // IC12498__spr0pos_7.A @(-228.6,815.34) 74*05 open-drain
 endmodule
-// Generated from 8373r4_0_cheatsheet_first_pass.sch sheet 1 by decap/tools.  Do not edit.
+// Generated from 8373r4_0_cheatsheet_first_pass.sch sheet 1 by decap/tools. Do not edit.
 `timescale 1ns/100ps
 `default_nettype none
 module spr_data(

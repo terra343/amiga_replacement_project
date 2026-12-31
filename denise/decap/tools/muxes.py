@@ -1,7 +1,7 @@
 """Hand-drawn multiplexers (not Eagle parts): a drawn box with S0/S1[/S2]
 texts, a column of small circles (r=1.27) as data inputs and one circle on
-the opposite side as output.  Wires stop a few mm outside the circles.
-Input 0 is the TOP circle.  On the 8I ZD bitplane-select muxes that makes
+the opposite side as output. Wires stop a few mm outside the circles.
+Input 0 is the TOP circle. On the 8I ZD bitplane-select muxes that makes
 ZDBPSEL = 0 pick BP1 (their selects come from the inverted BPLCON2 latches,
 see fixups); on the 9O ZD source selects it gives Lisa's function in three of
 the four boxes as drawn."""

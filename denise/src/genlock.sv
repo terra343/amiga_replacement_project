@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright 2026 Renee Cousins, The Buffee project
 //
-// The ZD pin tells a genlock where to show the external picture instead of ours: 1 is transparent.
-// On an OCS Denise that is where nothing covers the background colour.  ECS adds two more keys, bit 15 of
-// the colour registers (ZDCTEN) and a chosen bitplane (ZDBPEN), an opaque border (BRDNTRAN), and a
-// clock on the pin instead (ZDCLKEN).  During blanking the pin shows the GAUD bit.
+// The ZD pin tells a genlock where to show the external picture instead of ours: 
+// 1 is transparent. On an OCS Denise that is where nothing covers the background
+// colour. ECS adds two more keys, bit 15 of the colour registers (ZDCTEN) and a
+// chosen bitplane (ZDBPEN), an opaque border (BRDNTRAN), and a clock on the pin
+// instead (ZDCLKEN). During blanking the pin shows the GAUD bit.
 //
-// The value is worked out per pixel, p0..p3, along the same pipeline stages as the colours.
+// The value is worked out per pixel, p0..p3, along the same pipeline stages as
+// the colours.
 
 module genlock (
     input  logic             clk,
@@ -58,7 +60,7 @@ module genlock (
     end
   end
 
-  // ---- stage 4.  p2 and p3 share their palette colour with p0 and p1 and have bit 14 for a key.
+  // ---- stage 4. p2 and p3 share their palette colour with p0 and p1 and have bit 14 for a key.
   logic [3:0] colour_key, key, value;
   logic [3:0] value_wait = '0, value_out = '0;
 
@@ -74,7 +76,7 @@ module genlock (
     value_out  <= long_line ? value_wait : value;
   end
 
-  // ---- stage 5: the pin.  In the chip this is a set of switches that are set up half a cell ahead,
+  // ---- stage 5: the pin. In the chip this is a set of switches that are set up half a cell ahead,
   // which only matters in the cell where a register changes: hence the enables from the past.
   typedef enum logic [1:0] { PIXEL, QUARTERS, AUDIO } source_t;
 

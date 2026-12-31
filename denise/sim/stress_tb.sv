@@ -7,8 +7,8 @@
 // "make test" compares them with sim/stress.golden.
 //
 // The golden signatures were made with the previous implementation, which had been compared pixel for
-// pixel with the transistor netlist of the 8373R4.  If a change to the design is meant to be
-// invisible, they must not change.  If it is not, check it against the netlist with
+// pixel with the transistor netlist of the 8373R4. If a change to the design is meant to be
+// invisible, they must not change. If it is not, check it against the netlist with
 // decap/sim/replay.py first, then store the new ones with "make golden".
 
 module stress_tb;

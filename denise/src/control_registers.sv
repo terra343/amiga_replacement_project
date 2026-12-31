@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright 2026 Renee Cousins, The Buffee project
 //
-// BPLCON0 to BPLCON3.  See control_t in dn_pkg.sv for what the bits do.
+// BPLCON0 to BPLCON3. See control_t in dn_pkg.sv for what the bits do.
 
 module control_registers (
     input  logic             clk,
@@ -24,8 +24,8 @@ module control_registers (
     endcase
   end
 
-  // BPLCON3 is new in ECS and ignored until software sets ECSENA, so that old software which
-  // scribbles over it still works.
+  // BPLCON3 is new in ECS and ignored until software sets ECSENA, 
+  // so that old software which scribbles over it still works.
   logic ecsena;
   assign ecsena = con0[0];
 

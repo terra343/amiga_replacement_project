@@ -5,14 +5,15 @@
 //
 // Three colours are looked up per cell, whatever the resolution:
 //
-//   port   colours   lores               hires               SHRES
-//   S      0 - 15    playfield           playfield p0        playfields p2 and p0 as {p2, p0}
-//   M      0 - 15    -                   playfield p1        playfields p3 and p1 as {p3, p1}
-//   N      16 - 31   sprite, or          sprite              sprite, two pixels as {second, first}
+//   port   colours   lores              hires         SHRES
+//   S      0 - 15    playfield          playfield p0  playfields p2 and p0 as {p2, p0}
+//   M      0 - 15    -                  playfield p1  playfields p3 and p1 as {p3, p1}
+//   N      16 - 31   sprite, or         sprite        sprite, two pixels as {second, first}
 //                    playfield 16 - 31
 //
-// In SHRES two pixels share one lookup.  Software has to set up the palette so that bits 3:2 of each
-// gun are right for the first of them and bits 1:0 for the second.
+// In SHRES two pixels share one lookup. Software has to set up the palette
+// so that bits 3:2 of each gun are right for the first of them and bits 1:0
+// for the second. This limits the number of colours to 64 for the SHRES mode.
 
 module colour_select (
     input  logic                 clk,
@@ -29,7 +30,7 @@ module colour_select (
     output logic                 half_brite,     // plane 6 halves the brightness
     output logic [1:0]           ham_code,       // planes 6 and 5
 
-    output logic [3:0]           sprite_shown    // p0..p3 show a sprite.  Not registered.
+    output logic [3:0]           sprite_shown    // p0..p3 show a sprite. Not registered.
   );
 
   // ---- playfields
@@ -56,7 +57,7 @@ module colour_select (
     end
   end
 
-  // ---- sprites.  Pair k has the four colours 16 + 4k + {DATB, DATA}.  Attached, the pair is one
+  // ---- sprites. Pair k has the four colours 16 + 4k + {DATB, DATA}. Attached, the pair is one
   // sprite with all 16 colours: the odd one gives the upper two bits.
   logic [7:0] shown;                     // lanes that go into the colour
   logic [3:0] sprite_colour;

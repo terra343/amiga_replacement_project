@@ -3,10 +3,12 @@
 //
 // Counts the 16 clocks of a CCK, in step with the CCK pin.
 //
-// The PLL ties our clock to C7M, but any of its 16 edges could be the first one after CCK rises.  So
-// the count is set once from the pin and then runs freely.  A rise is seen here three clocks late,
-// and that has to be in step 15.  The pin may move close to a clock edge and be seen one clock later,
-// so step 0 is fine too.  Four rises in a row anywhere else, and the count is set again.
+// The PLL ties our clock to C7M, but any of its 16 edges could be the 
+// first one after CCK rises. So the count is set once from the pin and
+// then runs freely. A rise is seen here three clocks late, and that has 
+// to be in step 15. The pin may move close to a clock edge and be seen
+// one clock later, so step 0 is fine too. Four rises in a row anywhere 
+// else, and the count is set again.
 
 module cck_sync (
     input  logic       clk,

@@ -2,9 +2,9 @@
 // Copyright 2026 Renee Cousins, The Buffee project
 `timescale 1ns/1ps
 
-// Draws a small test picture, +out=<ppm>, and shows what Agnus has to send for one.  Three bands,
-// lores, hires and SHRES, of a one-plane striped playfield with all eight sprites in front.  The
-// sprites are 32 lores pixels apart.  Their pixels are lores pixels in the first two bands and hires
+// Draws a small test picture, +out=<ppm>, and shows what Agnus has to send for one. Three bands,
+// lores, hires and SHRES, of a one-plane striped playfield with all eight sprites in front. The
+// sprites are 32 lores pixels apart. Their pixels are lores pixels in the first two bands and hires
 // pixels in the SHRES band, where only sprites 0 to 3 are left, as on the real chip.
 
 module demo_tb;
@@ -42,7 +42,7 @@ module demo_tb;
     x = x + 1;
   end
 
-  // ---- colours.  In lores and hires a pixel is a colour register.  In SHRES two pixels share one, bits
+  // ---- colours. In lores and hires a pixel is a colour register. In SHRES two pixels share one, bits
   // 3:2 of each gun for the first and 1:0 for the second (see src/colour_select.sv).
   localparam logic [11:0] GREY = 12'h555, WHITE = 12'hFFF;
   localparam logic [3:0][11:0] SPRITE = {12'h00F, 12'h0A0, 12'hF00, 12'h000};     // of DATB, DATA = 3, 2, 1

@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright 2026 Renee Cousins, The Buffee project
 //
-// JOY0DAT and JOY1DAT: two mice (or joysticks, which software reads from the low bits of the same
-// counters).  A write to JOYTEST loads the upper bits of all four counters.
+// JOY0DAT and JOY1DAT: 
+// two mice (or joysticks, which software reads from the low bits of the same
+// counters). A write to JOYTEST loads the upper bits of all four counters.
 
 module mouse_ports (
     input  logic            clk,

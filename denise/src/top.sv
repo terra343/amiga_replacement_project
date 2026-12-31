@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright 2026 Renee Cousins, The Buffee project
 //
-// The FPGA in place of a 48-pin Denise.  Signal names are those of the socket.
+// The FPGA in place of a 48-pin Denise. Signal names are those of the socket.
 
 module top (
     input  logic        C7M,          // 7 MHz, the source of our clock
@@ -17,7 +17,7 @@ module top (
 
     output logic [3:0]  RED, GRN, BLU,
     output logic        BURST_n,
-    output logic        ZD_n          // genlock.  Pin name of the socket: 1 is transparent
+    output logic        ZD_n          // genlock. Pin name of the socket: 1 is transparent
   );
 
   logic       clk;

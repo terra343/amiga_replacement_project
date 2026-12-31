@@ -6,7 +6,7 @@ import re as _re
 
 def label_score(t, w):
     """Distance from text t to wire w, in the text's local frame (u along the
-    baseline, v across).  Penalties: a wire crossing the text axis beyond its
+    baseline, v across). Penalties: a wire crossing the text axis beyond its
     start/end (perpendicular) +4; a parallel wire on the top side +2."""
     tx, ty, sz = float(t.get('x')), float(t.get('y')), float(t.get('size'))
     L = max(1, len(t.text.strip())) * sz * 0.75
@@ -170,7 +170,7 @@ class Netlist:
         self.merge_names()
 
     def merge_names(self, local=(), radius=150.0, isolate=(), bridges=(), aliases=()):
-        """Union segments that carry the same label.  Names in `local` are
+        """Union segments that carry the same label. Names in `local` are
         merged only within spatial clusters (single link, `radius` mm).
         Box-pin (weak) names join a regular label of the same name, but never
         each other."""

@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright 2026 Renee Cousins, The Buffee project
 //
-// The eight sprites.  What comes out are eight "lanes" of two bits each:
+// The eight sprites. What comes out are eight "lanes" of two bits each:
 //
-//               lanes 0 to 3               lanes 4 to 7
-//   normally    sprites 0 to 3             sprites 4 to 7
-//   SHRES       sprites 0 to 3, p0 and p1  sprites 0 to 3, p2 and p3
+//            lanes 0 to 3               lanes 4 to 7
+//   NORMAL   sprites 0 to 3             sprites 4 to 7
+//   SHRES    sprites 0 to 3, p0 and p1  sprites 0 to 3, p2 and p3
 //
 // So in SHRES the sprites have hires pixels, but only four of them can be seen.
 
@@ -40,7 +40,7 @@ module sprites (
   );
 
   // SPRxCTL bit 4 is a finer start position, new in ECS and only there for sprites 0 to 3: half a
-  // cell to the right.  All it does is pick the two pixels from one place earlier in the shifter.
+  // cell to the right. All it does is pick the two pixels from one place earlier in the shifter.
   logic [3:0] half_right = '0;
   always_ff @(posedge clk)
     if (regs.write && regs.addr[8:5] == {dn_pkg::SPR_BLOCK, 1'b0} && regs.addr[2:1] == 2'd1)

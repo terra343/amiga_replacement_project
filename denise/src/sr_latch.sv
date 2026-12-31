@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright 2026 Renee Cousins, The Buffee project
 //
-// Set/clear flag whose output reacts in the same clock as its inputs, like the cross-coupled gates
-// of the original chip, but built from a flip-flop: an FPGA has no good latches.  Set wins.
+// Set/clear flag whose output reacts in the same clock as its inputs, 
+// like the cross-coupled gates of the original chip, 
+// but built from a flip-flop: an FPGA has no good latches. Set wins.
 
 module sr_latch (
     input  logic clk,

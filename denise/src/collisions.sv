@@ -1,13 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright 2026 Renee Cousins, The Buffee project
 //
-// CLXDAT: which things touched on screen since it was last read.  The things are playfield 1 and 2 and the
-// four sprite pairs; each of the 15 ways to pick two of the six has a bit.
+// CLXDAT: which things touched on screen since it was last read. 
+// The things are playfield 1 and 2 and the four sprite pairs; 
+// each of the 15 ways to pick two of the six has a bit.
 //
-// CLXCON says when a playfield counts as touched: for every plane whether it matters (ENBP) and what
-// its bit has to be (MVBP); and for every pair whether the odd sprite counts (ENSP).
+// CLXCON says when a playfield counts as touched: 
+// for every plane whether it matters (ENBP) 
+// and what its bit has to be (MVBP); 
+// and for every pair whether the odd sprite counts (ENSP).
 //
-// Checked once per cell, on its first pixel, in whatever mode, and regardless of priority.
+// Checked once per cell, on its first pixel, in whatever mode, 
+// and regardless of priority.
 
 module collisions (
     input  logic             clk,
@@ -51,7 +55,7 @@ module collisions (
     sp   <= pair;
   end
 
-  // ---- collect.  A read of CLXDAT clears it, for a whole CCK.
+  // ---- collect. A read of CLXDAT clears it, for a whole CCK.
   logic        clear = 1'b0;
   logic [14:0] hit;
   assign hit = {sp[2] & sp[3], sp[1] & sp[3], sp[1] & sp[2],      // 14:12  4-6  2-6  2-4

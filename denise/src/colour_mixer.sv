@@ -4,14 +4,15 @@
 // Pipeline stage 4: from palette colours to the colours of the cell.
 //
 //   S colour --> HAM ----.
-//                         >-- choose --> half-brite --> s_rgb   p0 (and p2)
-//   N colour -------------+
-//                         >-- choose -----------------> m_rgb   p1 (and p3)
+//                         ]-- choose --> half-brite --> s_rgb   p0 (and p2)
+//   N colour ------------[
+//                         ]-- choose -----------------> m_rgb   p1 (and p3)
 //   M colour ------------'
 //
-// Hold and modify: planes 5 and 6 say what to do with a pixel.  Either it is one of 16 colours, or it
-// is the previous pixel with one gun replaced by planes 1 to 4.  This is how the Amiga shows 4096
-// colours with six planes.  It works on S only, so in hires every other pixel is a plain colour.
+// Hold and modify: planes 5 and 6 say what to do with a pixel. 
+// Either it is one of 16 colours, or one gun is replaced by planes 1 to 4. 
+// This is how the Amiga shows 4096 colours with six planes. 
+// It works on S only, so in hires every other pixel is a plain colour.
 
 module colour_mixer (
     input  logic                 clk,

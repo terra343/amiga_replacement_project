@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright 2026 Renee Cousins, The Buffee project
 //
-// Super Denise (MOS 8373), the display chip of the ECS Amigas, without pads and clock generation.
+// Super Denise (MOS 8373), the display chip of the ECS Amigas, 
+// without pads and clock generation.
 //
-// This file is only wiring.  From top to bottom it follows the data: bus, position, pixels, colours,
-// pins.  docs/ARCHITECTURE.md has the picture of it and docs/TIMING.md says what happens when.
+// This file is only wiring. From top to bottom it follows the data: 
+// bus, position, pixels, colours, pins. 
+// 
+// docs/ARCHITECTURE.md has the picture of it 
+// docs/TIMING.md says what happens when
 
 module denise (
     input  logic        clk,          // 56 MHz, 16 per CCK

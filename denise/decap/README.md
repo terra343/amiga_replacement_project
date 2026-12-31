@@ -283,6 +283,6 @@ Still open:
   SHRES/blank/BRDRBLNK set (`ecs`); compared at 28 MHz.
   `sim/spralign_setup.txt` restores the setup writes the stored spralign trace lacks.
   `replay.py regress` checks denise.sv against all stored netlist logs, `replay.py pins` checks the
-  whole FPGA top at its pins (`../sim/pins_tb.v`).  See PIPELINE.md.
+  whole FPGA top at its pins (`../sim/pins_tb.v`). See PIPELINE.md.
 * `PIPELINE.md` — what gates bitplanes and sprites (window, BPL1DAT arm, scroll compare, sprite
   start), measured alignment, and the differences to our design found by replay.

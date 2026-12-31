@@ -9,7 +9,7 @@
 //   +zdout=<file> +bstout=<file>   the ZD and BURST pins, a text line of 0 and 1 per row
 //   +x2                            28 MHz pixels, 1432 per row, instead of 716 hires pixels
 //
-// Trace lines are "tick operation address data row", a tick being one clock.  Written by
+// Trace lines are "tick operation address data row", a tick being one clock. Written by
 // decap/sim/replay.py and prepare_vamiga_trace.rb.
 //
 //   A  RGA gets address (register offset / 2), for one CCK

@@ -1,4 +1,4 @@
-# Super Denise for the iCE40HX8K.  Needs yosys, nextpnr-ice40, icestorm and, for the tests, verilator.
+# Super Denise for the iCE40HX8K. Needs yosys, nextpnr-ice40, icestorm and, for the tests, verilator.
 #
 #   make            build/denise.bin
 #   make test       lint, stress test against stored signatures, demo picture (under a minute)

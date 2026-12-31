@@ -4,7 +4,7 @@
 
 // Pin-level replay: drives top.sv the way an Amiga does (Agnus 390544 and Denise 390110 AC tables) from
 // the same schedule files as decap/sim/tb_replay.v, and writes the RGB/ZD/burst pins at 28 MHz, one row
-// per mark, in the format of replay_tb.sv.  RGA and D are garbage outside their guaranteed windows.
+// per mark, in the format of replay_tb.sv. RGA and D are garbage outside their guaranteed windows.
 //   +sched= +marks= +mouse= <hex>  +nslots=<n> +height=<rows> +out=<ppm> +zdout= +bstout=
 //   +pll=<ps>: 56 MHz clock edge after a C7M edge (0..17624)   +start=<n>: clock starts n edges late
 //   +jit=<ps>: random clock jitter, +- this much   +kick=<slot>: knock the step counter off there
@@ -32,7 +32,7 @@ endmodule
 module pins_tb;
   localparam real TK = 17.625;           // 1/8 of a 141 ns C7M cycle
   localparam W = 1432, MAXH = 400, NS = 16384;
-  // slot k: CCK falls at 0, rises at 8 TK, falls at 16 TK.  C7M falls with (0-15 ns after) every CCK edge,
+  // slot k: CCK falls at 0, rises at 8 TK, falls at 16 TK. C7M falls with (0-15 ns after) every CCK edge,
   // CDAC* leads it by 35 ns.
   reg cck = 1'b1, c7m = 1'b1, cdac_n = 1'b1;
   reg [8:1] rga = 8'hff; reg [15:0] dbo = 0; reg dbe = 1'b0;

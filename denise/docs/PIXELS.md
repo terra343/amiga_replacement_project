@@ -8,8 +8,8 @@ in [ARCHITECTURE.md](ARCHITECTURE.md).
 A plane is one bit per pixel. Six planes give a number from 0 to 63 for every pixel:
 
 ```
-   plane 1 word   1 0 1 1 0 ...           first pixel:  plane 6 5 4 3 2 1
-   plane 2 word   0 0 1 0 1 ...                               0 0 0 1 0 1  = colour 5
+   plane 1 word   1 0 1 1 0 ...          first pixel:  plane 6 5 4 3 2 1
+   plane 2 word   0 0 1 0 1 ...                              0 0 0 1 0 1  = colour 5
    plane 3 word   1 1 0 0 0 ...
    plane 4-6      0 0 0 0 0 ...
 ```
@@ -18,8 +18,8 @@ How far the shifters move per cell, and which planes can do it:
 
 | | per cell | planes that work | the others |
 |---|---|---|---|
-| lores | 1 bit | 1 to 6 | |
-| hires | 2 bits | 1 to 4 | keep still |
+| LORES | 1 bit | all | |
+| HIRES | 2 bits | 1 to 4 | keep still |
 | SHRES | 4 bits | 1 and 2 | keep still |
 
 **Scrolling.** Agnus delivers words at fixed times. Denise lets each word wait until the low bits of hpos equal
@@ -27,11 +27,11 @@ the scroll value, so the picture moves right by 0 to 15 cells (0 to 7 in hires, 
 Odd and even planes have their own value, for two playfields.
 
 ```
-   BPL1DAT written     hpos low bits = scroll value
-        |                      |
-        v                      v
+   BPL1DAT written        hpos low bits = scroll value
+        |                         |
+        v                         v
    BPLxDAT ----> waiting ----> shifter ----> pixels
-   (any time)   (1 word each, all planes at once)
+   (any time)    (1 word each, all planes at once)
 ```
 
 ## Sprites
@@ -51,13 +51,13 @@ second pixels of 0 to 3 ("lanes" in `sprites.sv`).
 ## Who is in front
 
 ```
-        front                                                                      back
-   single    sprites 0/1 | 2/3 | 4/5 | 6/7      playfield slides in at one of the |   background
-                         ^     ^     ^     ^
-             PF2P =  0   1     2     3     4
+   single    sprites   0/1 | 2/3 | 4/5 | 6/7 |   background
+                     ^     ^     ^     ^     ^
+             PF2P =  0     1     2     3     4
 
-   dual      first playfield 1 or 2 (PF2PRI), then that one alone against the sprites, with its
-             own PF1P or PF2P
+   dual      first playfield 1 or 2 (PF2PRI)
+             then that one alone against the sprites
+             with its own PF1P or PF2P
 ```
 
 Values above 4 are invalid, but games have used them. All sprites are then in front. In dual playfield
@@ -69,14 +69,14 @@ colours 17 to 31 become colour 16. In SHRES all four pixels use PF2P.
 Three palette entries are read per cell, called S, M and N as in the chip:
 
 ```
-                      lores                hires                SHRES
-   S  (0 to 15)       playfield            playfield p0         playfield p0 and p2
-   M  (0 to 15)       not used             playfield p1         playfield p1 and p3
-   N  (16 to 31)      sprite, playfield    sprite               sprite, both its pixels
+                      LORES                HIRES             SHRES
+   S  (0 to 15)       playfield            playfield p0      playfield p0 and p2
+   M  (0 to 15)       not used             playfield p1      playfield p1 and p3
+   N  (16 to 31)      sprite, playfield    sprite            sprite, both its pixels
                       if plane 5 is set
 ```
 
-**SHRES** is too fast for one lookup per pixel, so two pixels share one. Their bits together
+**SHRES** was too fast for one lookup per pixel in 1990 NMOS, so two pixels share one. Their bits together
 are the colour number, and each takes half of every gun's bits:
 
 ```
@@ -110,8 +110,8 @@ ZD is 1 where the external picture should be seen:
 ```
    blank          GAUD bit
    border         1, or 0 with BRDNTRAN
-   background     1                       |  with ZDCTEN instead: bit 15 of the colour shown
-   anything else  0                       |  (SHRES p2 and p3: bit 14)
+   background     1 | with ZDCTEN instead: bit 15 of the colour shown
+   anything else  0 | (SHRES p2 and p3: bit 14)
    ZDBPEN         also 1 where plane ZDBPSEL has a 1
    ZDCLKEN        none of this: a 14 MHz clock
 ```

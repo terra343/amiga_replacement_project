@@ -7,7 +7,7 @@ reference model of the colour rules (HRM: normal, EHB, HAM6, dual playfield
 with PF2PRI; ECS SHRES as the netlist does it, see below).
 
 Every bitplane fetch repeats the same word per plane, so the expected output
-is one 16-pixel period.  Alignment: the first run of the expected sequence is
+is one 16-pixel period. Alignment: the first run of the expected sequence is
 searched for in the log; the following runs must match in colour, and in
 length to within one sample.
 
@@ -162,14 +162,14 @@ def run_test(name, verbose=False):
 
 # ------------------------------------------------------------------ sprites
 # Sprites are written once per line (POS, CTL, DATB, DATA; no DMA), so each
-# shows one 16-pixel row.  Model (HRM): pixel value = DATB bit << 1 | DATA bit,
+# shows one 16-pixel row. Model (HRM): pixel value = DATB bit << 1 | DATA bit,
 # 0 transparent; colour 16 + 4*(n/2) + v, or for an attached pair (ATT on the
-# odd sprite) 16 + (odd << 2 | even).  Lower sprite number wins; a pair is in
+# odd sprite) 16 + (odd << 2 | even). Lower sprite number wins; a pair is in
 # front of a non-zero playfield when pair < PFxP (PF2P for a single playfield);
 # DPF: the front non-zero playfield (PF2PRI) is chosen first and only its PFxP
 # is compared (the 8373 selects APFP/BPFP from it; the HRM leaves the cyclic
 # cases, e.g. PF2PRI with PF1P < PF2P, open).
-# Shown only inside the display window.  Position: H = HSTART (lores pixels)
+# Shown only inside the display window. Position: H = HSTART (lores pixels)
 # lands on window pixel H - (DIWSTRT.h - 1), i.e. HSTART $80 at the left edge
 # of the standard $81 window (netlist, matches the usual OCS rule).
 DIW_H = 0x81
@@ -318,7 +318,7 @@ CLX_TESTS = {
                         sprites=[S(0, 0x50, 0xffff), S(2, 0x54, 0xffff), S(4, 0x7c, 0xffff), S(5, 0x7c, 0xffff),
                                  S(6, 0x1c8, 0xffff), S(7, 0x1cc, 0xffff)]),
     # window opening on the first fetched pixel (HSTART $81): CBD is open before the first
-    # word is out of the shifter, the zeros there match.  Netlist behaviour, no hardware reference.
+    # word is out of the shifter, the zeros there match. Netlist behaviour, no hardware reference.
     'clx_dataedge': dict(bplcon0=0x1200, words=[0xffff], clxcon=0x0fc0, hstart=0x81, sprites=[], want=0x8001),
 }
 
@@ -362,11 +362,11 @@ def run_b3(name, verbose=False):
     ok = all(c == border for c in before + after) and PAL[0] in inside
     return name, ok, f'border {before[0]:03x}/{after[-1]:03x} want {border:03x}, colour 0 inside window {"kept" if PAL[0] in inside else "LOST"}'
 
-# ZD (genlock key) tests.  Reference: Lisa vdout, which ECS should match:
+# ZD (genlock key) tests. Reference: Lisa vdout, which ECS should match:
 #   ZD = zdclken ? C14M : blank ? GAUD : ZDPIX
 #   ZDPIX (window) = (ZDBPEN & plane[ZDBPSEL]) | (ZDCTEN ? colour bit 15 : pixel == 0)
 #   ZDPIX (border) = ~BRDNTRAN & (ZDCTEN ? COLOR00 bit 15 : 1)
-# ZD high = transparent (external video shows).  Every sample of the window
+# ZD high = transparent (external video shows). Every sample of the window
 # is checked against the model at the RGB alignment (ZD within one sample of
 # RGB, edges +-1 sample free); border and blanking samples are checked as a
 # whole; ZDCLKEN wants 35 ns half periods (14 MHz) everywhere.

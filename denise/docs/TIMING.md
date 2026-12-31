@@ -32,7 +32,7 @@ happens when software changes a mode while pixels are on their way, so they are 
 
 ```
    C7M  -->[ PLL x8 ]--> clk, 56 MHz                    16 clock edges per CCK, but which is which?
-   CCK  -->[ 3 flip-flops ]--> rise? --> [ step counter ]   the rise must be seen in step 15 or 0
+   CCK  -->[ 3 flip-flops ]--> rise? --> [ counter ]   the rise must be seen in step 15 or 0
 ```
 
 `cck_sync.sv` sets the counter from the first rise of CCK and then only watches. A pin that moves
@@ -48,17 +48,16 @@ pin edge below may be up to one clock later than drawn; each arrow has room for 
  step          13  14  15   0   1   2   3   4   5   6   7   8   9  10  11  12  13  14  15   0   1
                 ________________________________                                 __________________
  CCK pin     __/                                \_______________________________/
- RGA pin     -----------<   address of A       >-----------------------------------< address of B
+
+ RGA pin     -----------[   address of A       ]-----------------------------------[ address of B
                                   ^ taken, end of step 1
- DB, write   -----------------------------------------------------< data of A >--------------------
+ DB, write   -----------------------------------------------------[ data of A ]--------------------
                                                                          ^ taken, end of step 11
- DB, read    ------------------------------------<       our data of A          >------------------
+ DB, read    ------------------------------------[       our data of A          ]------------------
                                                                                 ^ the CPU takes it
 ```
 
-Agnus holds the data of a write only from 50 ns before CCK rises until it does. So there is one right moment for it,
-the end of step 11: that is `regs.write`. Block RAMs are written in step 12 from a copy (`rams.write`),
-a slot in which none of them is being read for real.
+Agnus holds the data of a write only from 50 ns before CCK rises until it does. So there is one right moment for it, the end of step 11: that is `regs.write`. Block RAMs are written in step 12 from a copy (`rams.write`), a slot in which none of them is being read for real.
 
 The mouse pins carry two signals each, switched on the mainboard by CCK: the plain phase while it is
 high, taken in step 3, and the quadrature phase while it is low, taken in step 11.
@@ -79,47 +78,46 @@ high, taken in step 3, and the quadrature phase while it is low, taken in step 1
 What happens to one lores pixel, from "hpos has its position" to the pins. The columns are cells of eight clocks:
 
 ```
-        cell n           cell n+1         cell n+2         cell n+3         cell n+4
-   |----mid----last|----mid----last|----mid----last|----mid----last|----mid----last|
-
-    hpos = H
-    compare:
-     sprite start,
-     scroll position
-                    shift registers
-                     load or shift
-                     (slots 0-5)
-                     priority ----.
-                                  v
-                               [layers]
-                                     colour
-                                     numbers
-                                         v
-                                     [s,m,n_addr]
-                                         palette
-                                              v
-                                          [colours]
-                                                     HAM, half-brite
-                                                     sprite or
-                                                     playfield
-                                                               v
-                                                            [s_out, m_out]
-                                                                      p0  p1  p2  p3
-                                                                      on the pins, from slot 1
-
-   stage 0          stage 0 and 1    stages 2 and 3   stage 4          stage 5
-   beam, bitplanes, layer_priority   colour_select,   colour_mixer     pixel_output
-   sprites                           palette
+       cell n          cell n+1        cell n+2        cell n+3        cell n+4                  
+   |----mid----last|----mid----last|----mid----last|----mid----last|----mid----last|             
+                                                                                                 
+    hpos = H                                                                                     
+    compare:                                                                                     
+     sprite start,                                                                               
+     scroll position                                                                             
+                    shift registers                                                              
+                     load or shift                                                               
+                     (slots 0-5)                                                                 
+                     priority ----.                                                              
+                                  v                                                              
+                               [layers]                                                          
+                                     colour                                                      
+                                     numbers                                                     
+                                         v                                                       
+                                     [s,m,n_addr]                                                
+                                         palette                                                 
+                                              v                                                  
+                                          [colours]                                              
+                                                     HAM, half-brite                             
+                                                     sprite or                                   
+                                                     playfield                                   
+                                                               v                                 
+                                                            [s_out, m_out]                       
+                                                                      p0  p1  p2  p3             
+                                                                      on the pins, from slot 1   
+                                                                                                 
+   stage 0          stage 0 and 1    stages 2 and 3   stage 4          stage 5                   
+   beam, bitplanes, layer_priority   colour_select,   colour_mixer     pixel_output              
+   sprites                           palette                                                                                    
 ```
 
 So a sprite with HSTART = H is on the pins while hpos is H+4. The genlock pin goes
 through the same stages. The blank skips some, as its positions in `beam.sv` allow for that, and so does the burst.
 
-The display window opens one cell earlier than that: its compare works on the cell that is being shifted, not
-the next one. This is why the usual DIWSTRT is $81 when bitplane data starts at $80.
+The display window opens one cell earlier than that: its compare works on the cell that is being shifted, not the next one. This is why the usual DIWSTRT is $81 when bitplane data starts at $80.
 
 On **long lines** (NTSC has one every other line, marked by STRLONG) the last stage takes one cell more for
-colours, blank, burst and genlock.
+colours, blank, burst and genlock. Without this, there's no dot crawl.
 
 ## The horizontal line
 

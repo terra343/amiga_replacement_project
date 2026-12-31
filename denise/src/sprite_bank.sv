@@ -3,12 +3,18 @@
 //
 // Four sprites: 0, 2, 4, 6 (ODD = 0) or 1, 3, 5, 7 (ODD = 1).
 //
-// A sprite is 16 pixels wide with two bits per pixel, from the words DATA (low bit) and DATB (high
-// bit).  Writing DATA arms it, writing CTL disarms it.  While it is armed, both words are loaded into
-// shifters when hpos equals its start position, and then shifted out to the left.
+// A sprite is 16 pixels wide with two bits per pixel, 
+// from the words DATA (low bit) and DATB (high bit). 
 //
-// As in bitplanes.sv there is one comparator and one shifter, and the state is in block RAM.  Slots
-// 0 to 3 of every cell handle one sprite each.  Bus writes to the RAMs land in slot 4, out of the way.
+// Writing DATA arms it, writing CTL disarms it. 
+// While it is armed, both words are loaded into
+// shifters when hpos equals its start position, 
+// and then shifted out to the left.
+//
+// As in bitplanes.sv there is one comparator and one shifter, 
+// and the state is in block RAM. Slots 0 to 3 of every cell 
+// handle one sprite each. Bus writes to the RAMs land in 
+// slot 4, out of the way.
 
 module sprite_bank #(
     parameter bit ODD = 1'b0
@@ -20,7 +26,7 @@ module sprite_bank #(
     input  logic [8:0]      hpos,
     input  logic            by_two,      // SHRES: sprites 0 to 3 move two pixels per cell
 
-    // pixels of this cell as {DATB, DATA}, index = sprite number / 2.  Good at the end of the cell.
+    // pixels of this cell as {DATB, DATA}, index = sprite number / 2. Good at the end of the cell.
     output logic [3:0][1:0] current,     // the pixel at the left end of the shifter
     output logic [3:0][1:0] following,   // the one to the right of it
     output logic [3:0][1:0] previous,    // what "following" was in the cell before
@@ -28,7 +34,7 @@ module sprite_bank #(
     output logic [3:0]      attached     // CTL bit 7
   );
 
-  // ---- bus.  Register addresses are 1 01ss srr0: sss sprite, rr = POS, CTL, DATA, DATB
+  // ---- bus. Register addresses are 1 01ss srr0: sss sprite, rr = POS, CTL, DATA, DATB
   localparam logic [1:0] POS = 2'd0, CTL = 2'd1, DATA = 2'd2, DATB = 2'd3;
 
   logic       reg_write, ram_write;
@@ -48,7 +54,7 @@ module sprite_bank #(
     if (bus_reg == CTL)  attached[bus_sprite] <= regs.data[7];
   end
 
-  // ---- storage, one word per sprite.  start is POS[7:0] and CTL[0]; the rest of POS and CTL is
+  // ---- storage, one word per sprite. start is POS[7:0] and CTL[0]; the rest of POS and CTL is
   // for Agnus, which does the vertical positioning.
   (* no_rw_check, ram_style = "block" *) logic [15:0] start   [4];
   (* no_rw_check, ram_style = "block" *) logic [15:0] data_a  [4];
@@ -95,7 +101,7 @@ module sprite_bank #(
     b_old <= shift_b[next_sprite];
   end
 
-  // ---- the comparator.  A match loads the sprite one cell later.  start_hit moves on one place per
+  // ---- the comparator. A match loads the sprite one cell later. start_hit moves on one place per
   // sprite, so the match found for a sprite is at its end when that sprite comes by again.
   logic [3:0] start_hit = '0;
   logic       load;

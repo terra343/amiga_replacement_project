@@ -1,16 +1,16 @@
 // Behavioural model of one colour RAM bank (cheat-sheet black boxes 9a/9b
 // read decoders, 9e/9f arrays, 9c write gates, 3f write decoders, 9d read
-// buffer).  Timing as drawn: read address latched on C7M2 outside, word line
-// latched on C7M1 ("*16"), read buffer latched on C7M2.  Write: the write
+// buffer). Timing as drawn: read address latched on C7M2 outside, word line
+// latched on C7M1 ("*16"), read buffer latched on C7M2. Write: the write
 // gate is a clockogator like the register strobes, i.e. active in CK1.
 //
 // Write decode follows the Amiga register map ($180+2n): bank select BANK
-// (0: COLOR00-15, 1: COLOR16-31) on RGA5, word on RGA4..1.  The cheat sheet
+// (0: COLOR00-15, 1: COLOR16-31) on RGA5, word on RGA4..1. The cheat sheet
 // draws the 74238 with RGA4 on A and RGA5 on G2A#, and 3f decoders with only
 // RGA1..3, which cannot address 16 words per bank: taken as a drafting slip.
 //
 // Stored bits: D0..3 = B, D4..7 = G, D8..11 = R, D14 -> T2, D15 -> T1
-// (pin order of the boxes).  b0_pre is the bit B0 before the read buffer,
+// (pin order of the boxes). b0_pre is the bit B0 before the read buffer,
 // whose bit-0 latch is drawn on the cheat sheet.
 `timescale 1ns/100ps
 module colour_ram #(parameter BANK = 0) (

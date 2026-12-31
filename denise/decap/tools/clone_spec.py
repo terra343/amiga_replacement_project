@@ -1,7 +1,7 @@
 """Reviewed shorthand families for sheet 1 ("cheat sheet").
 
 Each entry: (name, template rect (x1,y1,x2,y2) in schematic mm, axis).
-axis 'v' = copies stacked in the same column, 'h' = side by side.  The copies
+axis 'v' = copies stacked in the same column, 'h' = side by side. The copies
 are the empty drawn cells that continue the template's chain (rects.chain).
 Only add a family after checking the per-copy net names (famview)."""
 
@@ -20,7 +20,7 @@ FAMILIES = [
     ('spr0pos',   (-284.48,   795.02, -210.82,   830.58), 'v'),   #  7: SPR0POS H2..H8
     ('bpl5dat',   ( 132.08,  -495.3,   223.52,  -436.88), 'v'),   # 15: BPL5DAT bits 1..15
     ('bpl6dat',   ( 259.08,  -495.3,   350.52,  -436.88), 'v'),   # 15: BPL6DAT bits 1..15
-    # bitplane parallel->serial cells (7f-7h).  Template = bits drawn in full
+    # bitplane parallel->serial cells (7f-7h). Template = bits drawn in full
     # at the top of each column, copies = thin strips below ('below').
     ('bpl1_c0',   (-1676.4,  -530.86, -1544.32, -459.74), 'below'),  # bits 4 8 12
     ('bpl1_c1',   (-1521.46, -530.86, -1389.38, -459.74), 'below'),  # bits 5 9 13
@@ -50,7 +50,7 @@ EXPLICIT = [
        [(x1, 337.82 - 17.78*(k-1) - 2.54, x2, 345.44 - 17.78*(k-1) + 2.54) for k in range(1, 8)], False)
       for nm, x1, x2 in (('hcmp_strt', -1068.5, -990.2), ('hcmp_stop', -944.5, -867.5))],
     # 6d/6e sprite 0 data: bits 0/1 drawn, bits 2..15 are the empty boxes below
-    # (left column even bits, right column odd).  Ports: W k-1 (S_HRES NC) and
+    # (left column even bits, right column odd). Ports: W k-1 (S_HRES NC) and
     # Din<k>, N k-2 (S_HRES NO), S/E this bit's output.
     *[(nm, (x1, 248.92, x2, 345.44),
        [(x1, 220.98 - 27.94*i, x2, 238.76 - 27.94*i) for i in range(7)], False)

@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright 2026 Renee Cousins, The Buffee project
 //
-// Pipeline stage 3: the 32 colour registers.  Three of them are read in every cell: two of colours
-// 0 to 15 (S and M) and one of 16 to 31 (N).  An iCE40 block RAM has one read port, so there are
+// Pipeline stage 3: the 32 colour registers. 
+// Three of them are read in every cell: 
+// two of colours 0 to 15 (S and M) and one of 16 to 31 (N). 
+// An iCE40 block RAM has one read port, so there are
 // three; all copies of a colour are written at once.
 
 module palette (

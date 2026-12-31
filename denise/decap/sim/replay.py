@@ -238,7 +238,7 @@ def load(out):
         if m: ev.append((int(m.group(1)) / 1000.0, norm(m.group(2)), norm(m.group(3)))); continue
         m = re.match(r'\s*(\d+)\s+slot\s+\d+\s+mark row (\d+)', line)
         if m: marks.append((int(m.group(1)) / 1000.0, int(m.group(2)))); continue
-        # second value: 125 ns after the slot, just before CCK rises.  The chip drives D only while CCK is
+        # second value: 125 ns after the slot, just before CCK rises. The chip drives D only while CCK is
         # low, so the first one (end of the slot) is always z.
         m = re.match(r'\s*(\d+)\s+slot\s+(\d+)\s+RD (\S+) (\S+) (\S+)', line)
         if m: nrd.append((int(m.group(3), 16), m.group(5).lower()))
@@ -255,7 +255,7 @@ def load(out):
     for i, (tL, r) in enumerate(marks):
         net[r] = [at(tL + x * px + px / 2) for x in range(w)]
         # After an X on ZD# the pad shows a leftover level for one C7M half (seen while a latch has not been
-        # written since power-up).  Not a value to compare.
+        # written since power-up). Not a value to compare.
         z = [p[1] for p in net[r]]
         for x in range(1, w):
             if z[x] is not None and (z[x - 1] is None or x > 1 and z[x - 2] is None): net[r][x] = (net[r][x][0], None)
@@ -275,8 +275,8 @@ def load(out):
 
 
 def write_edges(out):
-    """{row: SHRES pixels around a BPLCON0/BPLCON3 write}.  ZD# follows these registers through open switches,
-    in the C7M half in which the write lands.  The netlist has the data on the bus early in the slot, a real Agnus
+    """{row: SHRES pixels around a BPLCON0/BPLCON3 write}. ZD# follows these registers through open switches,
+    in the C7M half in which the write lands. The netlist has the data on the bus early in the slot, a real Agnus
     only 50 ns before CCK rises and denise.sv takes it there, so ZD# may be up to 2 pixels late."""
     s = [int(l[:3], 16) for l in open(f'{out}/sched.hex')]
     m = [int(l, 16) for l in open(f'{out}/marks.hex')]

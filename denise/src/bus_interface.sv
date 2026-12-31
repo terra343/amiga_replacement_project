@@ -1,20 +1,25 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright 2026 Renee Cousins, The Buffee project
 //
-// The register bus.  Agnus puts a register address on RGA while CCK is high, and the data follows on
-// DB in the next low half of CCK.  Nothing says whether anyone means a write: every slot carries some
-// address, $1FE when idle, and each block picks out its own.
+// The register bus. Agnus puts a register address on RGA while CCK is high,
+// and the data follows on DB in the next low half of CCK. Nothing says 
+// whether anyone means a write: every slot carries some address, $1FE when
+// idle, and each block picks out its own.
 //
 //   step        13 14 15  0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15
-//   CCK pin    __/~~~~~~~~~~~~~~~~~~~~~\_________________________/~~~~~~
-//   RGA pin    -------<== A==========>----------------------------------
-//   address    ---------------<== A ====================================
-//   DB pin     -----------------------------------------<= D===>--------
+//                 _____________________                           ______
+//   CCK pin    __/                     \_________________________/      
+//                      ______________
+//   RGA pin    -------[__ A _________]----------------------------------
+//                              _________________________________________
+//   address    ---------------[__ A ____________________________________
+//                                                        ______
+//   DB pin     -----------------------------------------[_ D __]--------
 //   regs.write                                             ^
 //   rams.write                                                ^
 //
-// Registers built from flip-flops take the data straight from the pins (regs).  Registers that live
-// in block RAM get the same write one clock later, from a copy (rams).
+// Registers built from flip-flops take the data straight from the pins (regs).
+// Registers that live in block RAM get the same write one clock later, from a copy (rams).
 
 module bus_interface (
     input  logic            clk,
@@ -49,7 +54,7 @@ module bus_interface (
   assign rams.data  = data;
   assign rams.write = t.second && t.slot == 3'd4;
 
-  // Reads.  A bit nobody pulls low reads 1: that is bit 15 of CLXDAT and most of DENISEID, whose
+  // Reads. A bit nobody pulls low reads 1: that is bit 15 of CLXDAT and most of DENISEID, whose
   // $FFFC means "ECS Denise".
   always_comb begin
     db_drive = 1'b1;

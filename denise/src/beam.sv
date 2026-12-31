@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright 2026 Renee Cousins, The Buffee project
 //
-// Where the beam is, and what follows from that alone: blanking, the display window, colour burst.
+// Where the beam is, and what follows from that alone: blanking, the display 
+// window, colour burst.
 //
-// Denise has no vertical counter and never sees a sync pulse.  Once per line Agnus writes to one of
-// three strobe registers, which restarts the horizontal counter and says if the line is in vertical
-// blank.  All horizontal positions in the chip are compares with that counter.
+// Denise has no vertical counter and never sees a sync pulse. Once per line 
+// Agnus writes to one of three strobe registers, which restarts the horizontal
+// counter and says if the line is in vertical blank. All horizontal positions
+// in the chip are compares with that counter.
 //
 //   hpos  $010      $040 $052 $05D      DIWSTRT              DIWSTOP
-//   ~~~~~~|___________________|~~~~~~~~~~~|XXXXXXXXXXXXXXXXXXXXX|~~~~~~~~~~~~
+//   ______                     ___________                       ____________
+//         |___________________|           |XXXXXXXXXXXXXXXXXXXXX|            
 //   border       blank            border         display            border
 //                 |burst|
 
@@ -47,7 +50,7 @@ module beam (
     end
   end
 
-  // ---- H counter.  Bits 8:1 count CCKs, bit 0 is the half of the CCK.  A strobe or a write to
+  // ---- H counter. Bits 8:1 count CCKs, bit 0 is the half of the CCK. A strobe or a write to
   // VHPOSW acts one CCK late; a strobe sets the position to 2.
   logic [7:0] cck_count  = '0;
   logic       cck_half   = 1'b0;
@@ -66,7 +69,7 @@ module beam (
     end
   end
 
-  // ---- display window registers.  Position bit 8 comes from DIWHIGH, which is new in ECS.  Old
+  // ---- display window registers. Position bit 8 comes from DIWHIGH, which is new in ECS. Old
   // software never writes it, so a write to DIWSTRT or DIWSTOP goes back to the OCS rule: start in
   // the left half of the line, stop in the right half.
   logic [8:0] diw_start = '0, diw_stop = '0;
@@ -102,7 +105,7 @@ module beam (
     at_diw_stop    <= hpos == {diw_stop[8]  |  ocs_rule_q, diw_stop[7:0]};
   end
 
-  // ---- blank: from the counter, not ending in vertical blank, or from the CBL# pin.  Programmable
+  // ---- blank: from the counter, not ending in vertical blank, or from the CBL# pin. Programmable
   // scan rates (BEAMCON0 in Agnus) need the pin, as the positions above are fixed.
   logic       counter_blank;
   logic       use_pin   = 1'b0;
@@ -120,8 +123,8 @@ module beam (
   assign raw_blank = use_pin ? pin_blank[7] : counter_blank;
   assign blank     = raw_blank | (ctrl.brdrblnk & ~display_q);
 
-  // ---- long lines.  NTSC lines alternate between 227 and 228 CCKs.  Everything on a long line is
-  // output one cell later, to keep it in place against sync.  The switch happens while blank.
+  // ---- long lines. NTSC lines alternate between 227 and 228 CCKs. Everything on a long line is
+  // output one cell later, to keep it in place against sync. The switch happens while blank.
   logic long_line_q = 1'b0;
 
   assign long_line = blank ? strlong : long_line_q;

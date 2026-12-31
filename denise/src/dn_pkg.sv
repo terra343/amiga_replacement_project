@@ -1,18 +1,25 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright 2026 Renee Cousins, The Buffee project
 //
-// Shared types and register addresses.  Read docs/ARCHITECTURE.md first; it defines the words used
+// Shared types and register addresses. 
+// Read docs/ARCHITECTURE.md first; it defines the words used
 // everywhere in this design:
 //
-//   CCK     one colour clock, 280 ns, 16 clocks.  The bus does one transfer per CCK.
-//   cell    one 7 MHz cycle, 140 ns, 8 clocks, two per CCK.  One lores pixel, two hires pixels or
-//           four SHRES pixels.  Everything in the video path moves once per cell.
-//   p0..p3  the four quarters of a cell, left to right.  Lores uses p0, hires p0 and p1, SHRES all.
+//   CCK     one colour clock, 280 ns, 16 clocks. 
+//           The bus does one transfer per CCK.
+//
+//   cell    one 7 MHz cycle, 140 ns, 8 clocks, two per CCK. 
+//           One lores pixel, two hires pixels or four SHRES pixels. 
+//           Everything in the video path moves once per cell.
+//
+//   p0..p3  the four quarters of a cell, left to right. 
+//           Lores uses p0, hires p0 and p1, SHRES all.
+//
 //   slot    which of its 8 clocks a cell is in, 0 to 7.
 
 package dn_pkg;
 
-  // Where we are in time.  All flip-flops run on the one 56 MHz clock; these say what to do on it.
+  // Where we are in time. All flip-flops run on the one 56 MHz clock; these say what to do on it.
   typedef struct packed {
     logic [2:0] slot;       // clock within the cell
     logic       second;     // second cell of the CCK
@@ -20,14 +27,14 @@ package dn_pkg;
     logic       last;       // slot 7: the clock edge that ends this slot is the end of the cell
   } timing_t;
 
-  // A register transfer from Agnus or the CPU.  addr is the offset from $DFF000.
+  // A register transfer from Agnus or the CPU. addr is the offset from $DFF000.
   typedef struct packed {
     logic [8:0]  addr;
     logic [15:0] data;
-    logic        write;     // one clock; data and addr are good.  Any address: receivers compare it
+    logic        write;     // one clock; data and addr are good. Any address: receivers compare it
   } bus_t;
 
-  // BPLCON0 to BPLCON3.  The BPLCON3 bits are already gated by ECSENA.
+  // BPLCON0 to BPLCON3. The BPLCON3 bits are already gated by ECSENA.
   typedef struct packed {
     // BPLCON0
     logic       hires;      // two pixels per cell
@@ -62,7 +69,7 @@ package dn_pkg;
     logic [11:0] rgb;
   } colour_t;
 
-  // What layer_priority decided about a cell.  Index 0..3 is p0..p3.
+  // What layer_priority decided about a cell. Index 0..3 is p0..p3.
   typedef struct packed {
     logic [3:0][6:1]  plane;        // bitplane bits; planes a mode has no pixels for read 0
     logic [7:0][1:0]  lane;         // sprite colour bits, see sprites.sv for what a lane is

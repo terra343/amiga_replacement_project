@@ -14,7 +14,7 @@ independent of the 6502.org schematic, whose ZD and output stages needed guesses
     mkdir v; cp -r ../../src ../../sim v/                 # the RTL under test
     bash bld.sh build && python3 den.py logs build        # RTL against the layout logs
     python3 hs2.py build                                  # rows that differ, with their BPLCON0 writes
-    ./g.sh DEPTH NET...                                   # gate equations of a Denise net (f.sh: Agnus)
+    ./g.sh DEPTH NET...                                  # gate equations of a Denise net (f.sh: Agnus)
 
 Extraction: a buried contact counts only where poly, diffusion and the contact overlap, and datatypes
 0 and 1 are merged.

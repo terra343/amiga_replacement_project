@@ -1,4 +1,4 @@
-// Generated from 8373r4_0_cheatsheet_first_pass.sch sheet 1 by decap/tools.  Do not edit.
+// Generated from 8373r4_0_cheatsheet_first_pass.sch sheet 1 by decap/tools. Do not edit.
 `timescale 1ns/100ps
 `default_nettype none
 module joy_lo(
@@ -207,7 +207,7 @@ module joy_lo(
   keeper k_n_IC12644_G_1_D(n_IC12644_G_1_D);
   keeper k_n_IC12645_G_1_D(n_IC12645_G_1_D);
 endmodule
-// Generated from 8373r4_0_cheatsheet_first_pass.sch sheet 1 by decap/tools.  Do not edit.
+// Generated from 8373r4_0_cheatsheet_first_pass.sch sheet 1 by decap/tools. Do not edit.
 `timescale 1ns/100ps
 `default_nettype none
 module joy_cell_a(
@@ -251,7 +251,7 @@ module joy_cell_a(
   keeper k_n_IC12599_C_P_1(n_IC12599_C_P_1);
   keeper k_n_IC12612_G_1_D(n_IC12612_G_1_D);
 endmodule
-// Generated from 8373r4_0_cheatsheet_first_pass.sch sheet 1 by decap/tools.  Do not edit.
+// Generated from 8373r4_0_cheatsheet_first_pass.sch sheet 1 by decap/tools. Do not edit.
 `timescale 1ns/100ps
 `default_nettype none
 module joy_cell_b(

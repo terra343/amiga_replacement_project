@@ -99,7 +99,7 @@ class Emitter:
     def emit(self, modname, out, select=None, exclude=None, label_ports=False):
         """select(p, g, op, (x, y)) -> bool emits only those instances; nets
         shared with unselected instances (or chip pads) become ports, and with
-        label_ports every labelled net used inside too.  exclude(...) drops
+        label_ports every labelled net used inside too. exclude(...) drops
         instances replaced by something else (see extra items)."""
         sch = self.sch
         lines = []; decl = set(); drivers = collections.Counter(); sw_nodes = set()
@@ -212,7 +212,7 @@ class Emitter:
         if select:
             allnets = sorted(inner - {'vcc', 'gnd'}); ports = sorted(boundary - {'vcc', 'gnd'})
             keep = [n for n in keep if n in inner]
-        out.write(f"// Generated from 8373r4_0_cheatsheet_first_pass.sch sheet 1 by decap/tools.  Do not edit.\n")
+        out.write(f"// Generated from 8373r4_0_cheatsheet_first_pass.sch sheet 1 by decap/tools. Do not edit.\n")
         for n in keep: body.append(f"  {'keeper_big' if n in self.big_nodes else 'keeper'} k_{n}({n});")
         out.write(f"`timescale 1ns/100ps\n`default_nettype none\nmodule {modname}(\n")
         out.write(',\n'.join(f"  inout wire {p}" for p in ports) + "\n);\n")

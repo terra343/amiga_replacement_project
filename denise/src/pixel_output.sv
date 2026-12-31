@@ -3,10 +3,15 @@
 //
 // Pipeline stage 5: a cell's colours, one after the other, to the pins.
 //
-//   slot      0   1   2   3   4   5   6   7
-//   lores     S...............................
-//   hires     S.............. M..............
-//   SHRES     S high  M high  S low   M low       (two bits per gun, each given twice)
+//   slot      0    1    2    3    4    5    6    7
+//
+//   LORES     S........................................
+//
+//   HIRES     S...................M....................
+//
+//   SHRES     S.........M.........S.........M..........
+//             --------high-------|---------low--------|
+//                (two bits per gun, each given twice)
 
 module pixel_output (
     input  logic             clk,
@@ -24,7 +29,7 @@ module pixel_output (
     output logic             blank_now       // and of the one on the pins
   );
 
-  // ---- a last stage, two on long lines.  Blanking has its own.
+  // ---- a last stage, two on long lines. Blanking has its own.
   logic [11:0] s_wait = '0, m_wait = '0, s_out = '0, m_out = '0;
   logic        blank_1 = 1'b0, blank_2 = 1'b0;
 
@@ -53,7 +58,9 @@ module pixel_output (
 
   always_comb begin
     for (int gun = 0; gun < 3; gun++)
-      shres_pin[4*gun +: 4] = first_half ? {2{sm_pin[4*gun+2 +: 2]}} : {2{sm_pin[4*gun +: 2]}};
+      shres_pin[4*gun +: 4] = first_half 
+                            ? {2{sm_pin[4*gun+2 +: 2]}} 
+                            : {2{sm_pin[4*gun +: 2]}};
   end
 
   initial {red, green, blue} = '0;

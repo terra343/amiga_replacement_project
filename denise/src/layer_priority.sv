@@ -3,17 +3,21 @@
 //
 // Pipeline stage 1: who is in front?
 //
-// Sprites have a fixed order, 0 in front of 7.  For the choice between sprites and playfields they
-// count in pairs: 0/1, 2/3, 4/5, 6/7.  PF1P and PF2P say how many pairs are in front of a playfield:
+// Sprites have a fixed order, 0 in front of 7.
+// For the choice between sprites and playfields they
+// count in pairs: 0/1, 2/3, 4/5, 6/7. 
+//
+// PF1P and PF2P say how many pairs are in front of a playfield:
 //
 //   PFxP = 2:    pair 0   pair 1   | playfield x |   pair 2   pair 3
 //
-// Values above 4 make no sense, but games have used them.  The playfield then never counts as in
-// front, not even where there is no sprite.  In dual playfield mode such pixels get colour 0, and the
+// Values above 4 make no sense, but games have used them. 
+// The playfield then never counts as in front, not even where there is no sprite.
+// In dual playfield mode such pixels get colour 0, and the
 // other playfield does not show through.
 //
-// In dual playfield mode it is first decided which playfield is in front of the other, and only that
-// one is compared with the sprites.
+// In dual playfield mode it is first decided which playfield is in front
+// of the other, and only that one is compared with the sprites.
 
 module layer_priority (
     input  logic             clk,
@@ -67,7 +71,7 @@ module layer_priority (
     decided.show_second[7] = display && on[7] && !on[6] && !pair_on[2];
   end
 
-  // ---- playfield against playfield, for p0 and p1.  Single playfields count as number 2.
+  // ---- playfield against playfield, for p0 and p1. Single playfields count as number 2.
   logic [1:0] odd_on, even_on;           // playfield 1, playfield 2 has a pixel
 
   always_comb begin
@@ -87,7 +91,7 @@ module layer_priority (
   assign pairs_in_front[1] = (decided.is_pf2[1] | shres_q) ? ctrl.pf2p : ctrl.pf1p;
 
   always_comb begin
-    // SHRES only.  Lanes 4/5 are sprites 0/1 again and lanes 6/7 sprites 2/3, so this is the same
+    // SHRES only. Lanes 4/5 are sprites 0/1 again and lanes 6/7 sprites 2/3, so this is the same
     // rule for the two pairs there are.
     case (ctrl.pf2p)
       3'd0:    second_wins = 1'b1;

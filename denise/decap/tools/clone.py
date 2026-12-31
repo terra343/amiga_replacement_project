@@ -1,8 +1,8 @@
 """Expand shorthand cells: a drawn cell (clone) that only shows the wires of
 a fully drawn template cell gets a copy of the template's parts.
 
-Ports are where wires cross (or end on) the cell boundary.  Template and
-clone ports are paired per side (W/E/S/N) in order along that side.  Nets of
+Ports are where wires cross (or end on) the cell boundary. Template and
+clone ports are paired per side (W/E/S/N) in order along that side. Nets of
 the template that never cross its boundary are either global (labelled /
 supply) and shared, or internal and duplicated per clone."""
 import collections
@@ -47,7 +47,7 @@ class Cloner:
     def _overlay(self, tinst, trect, crect, tol=1.5):
         """Parts already drawn in a partial copy: pair each with the template
         part of the same device and gate at the same x offset (nearest y offset
-        from the top edge).  Returns {template (p,g): copy (p,g)}."""
+        from the top edge). Returns {template (p,g): copy (p,g)}."""
         nl = self.nl
         loc = lambda pg: (float(nl.sh.insts[pg].get('x')), float(nl.sh.insts[pg].get('y')))
         dev = lambda pg: (nl.sch.parts[pg[0]].get('deviceset'), pg[1])

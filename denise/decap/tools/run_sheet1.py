@@ -156,7 +156,7 @@ em.pin_rename[(_op, _q)] = f'{_q}_raw'
 fx_items.append(f'  assign #1 {_q} = {_q}_raw | S_HRES;')
 em.extra_drv.add(_q); em.extra_wires.add(f'{_q}_raw')
 # ---- sprites: only sprite 0 (control 6a/6c, data 6d/6e) and sprite 4's data are
-# drawn.  Sprite 0's blocks become modules (gen/blk_sprite.v) instantiated for
+# drawn. Sprite 0's blocks become modules (gen/blk_sprite.v) instantiated for
 # the empty strips; the missing register clockogators are generated like R3334.
 names = set(em.name.values())
 ems = Emitter(nl, ports=[sanitize(p[0]) for p in pads], forced=forced)
@@ -267,13 +267,13 @@ text, nhc = re.subn(r'(tranif1 %s\(\w+, )gnd(, %s\))' % fixups.HC_SET, r'\1vcc\2
 text = text.replace(' // IC12566.C @', ' // PATCH set, not clear (fixups.HC_SET) IC12566.C @', 1)
 text, nsh = re.subn(r'tranif1 (\w+)\((?!BPL)(\w+), (\w+), (%s)\)' % fixups.BPL_SHIFT_GATES, one_way, text)
 text, nzd = re.subn(r'bootstrap (%s)\(' % fixups.ZD_GATES, r'bootstrap_t \1(', text); assert nzd == 5
-# The data-in bus runs across the whole chip, so give it more than a gate's delay.  With one unit the data latch
+# The data-in bus runs across the whole chip, so give it more than a gate's delay. With one unit the data latch
 # reopens before HC_LD falls, and VHPOSW loads the H counter with the data of a write in the next slot.
 text, ndin = re.subn(r'#1 (\w+\(D\d+in, )', r'#6 \1', text); assert ndin == 16
 open(OUT, 'w').write(text)
 print('bitplane shift switches made one-way', nsh)
 # ---- collision set gates: sprite/playfield signals and CB2 switch in the same instant, and with unit delays that
-#      leaves 1 ns pulses which start an endless oscillation in the NOR latch.  Two units of inertial delay drop them.
+#      leaves 1 ns pulses which start an endless oscillation in the NOR latch. Two units of inertial delay drop them.
 for p in (OUT, os.path.join(os.path.dirname(OUT), 'blk_clx.v')):
     text, n = re.subn(r'and #1 IC12683_A\(', 'and #2 IC12683_A(', open(p).read())
     assert n == 1, p

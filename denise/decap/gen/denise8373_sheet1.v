@@ -1,4 +1,4 @@
-// Generated from 8373r4_0_cheatsheet_first_pass.sch sheet 1 by decap/tools.  Do not edit.
+// Generated from 8373r4_0_cheatsheet_first_pass.sch sheet 1 by decap/tools. Do not edit.
 `timescale 1ns/100ps
 `default_nettype none
 module denise8373_sheet1(
