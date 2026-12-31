@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: CC-BY-NC-4.0
 // Copyright 2026 Renee Cousins, The Buffee project
 //
 // The FPGA in place of a 48-pin Denise. Signal names are those of the socket.

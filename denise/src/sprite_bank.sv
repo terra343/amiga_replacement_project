@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: CC-BY-NC-4.0
 // Copyright 2026 Renee Cousins, The Buffee project
 //
 // Four sprites: 0, 2, 4, 6 (ODD = 0) or 1, 3, 5, 7 (ODD = 1).

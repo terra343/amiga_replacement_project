@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: CC-BY-NC-4.0
 // Copyright 2026 Renee Cousins, The Buffee project
 //
 // Where the beam is, and what follows from that alone: blanking, the display 
