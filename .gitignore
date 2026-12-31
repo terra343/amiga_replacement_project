@@ -5,3 +5,10 @@ syntmp/
 synwork/
 *_Implmnt
 /uae/
+
+# Chip layouts and netlists extracted from them: for reference only, never to be published
+*.[gG][dD][sS]
+*.[gG][dD][sS]2
+*.oas
+*.l2n
+*.cir
