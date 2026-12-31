@@ -38,7 +38,7 @@ set_io A[20]    F12    # PIN 36
 set_io A[21]    F14    # PIN 37
 set_io A[22]    G12    # PIN 38
 set_io A[23]    H11    # PIN 39
-                       # PIN 40 not connected
+                       # PIN 40 GND
 set_io RST_n    K14    # PIN 41
 set_io HLT_n    J11    # PIN 42
 set_io DTACK_n  L14    # PIN 43

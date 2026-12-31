@@ -28,7 +28,7 @@ Revision History
                 Added Amiga A2000 PAL Equations to Appendix B
                 Fixed up memory banks as per real internal logic
 2026-Dec-31:    Corrected against the layout of the 5719R4
-                Pins 8 and 9 were swapped. Pin 40 is not connected
+                Pins 8 and 9 were swapped
                 Open drain are pins 2, 41, 42 and 43 only
                 /HLT follows /KRES. Clock is $DC0000 to $DDFFFF
                 /BGACK, /OVR, XRDY, /BLISS, buffers and decoding revised
@@ -58,7 +58,7 @@ Revision History
          Vcc --| 6              43 |-- /DTACK
         /MTR --| 7              42 |-- /HLT
         DKWE --| 8              41 |-- /RST
-       /DKWD --| 9              40 |-- n/c
+       /DKWD --| 9              40 |-- GND
         /LDS --| 10             39 |-- A23
         /UDS --| 11             38 |-- A22
          R/W --| 12  CSG 5719   37 |-- A21
@@ -121,7 +121,7 @@ Revision History
         37      A21     IN      68000 CPU Address
         38      A22     IN      68000 CPU Address
         39      A23     IN      68000 CPU Address
-        40      n/c             Not connected inside
+        40      GND     PWR     Not connected inside the 5719R4
         41      /RST    I/O OD  68000 reset, also read back
         42      /HLT    OUT OD  68000 halt
         43      /DTACK  OUT OD  Data transfer acknowledge

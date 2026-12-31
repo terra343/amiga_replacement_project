@@ -16,7 +16,7 @@ The [schematic](../CSG_5719r4_gary_schematic.png) is right except for two gates:
 
 ## Different from our specification and old code
 - Pin 8 is DKWE and pin 9 is `/DKWD`. The specification had them swapped.
-- Pin 40 is not connected. Pins 6, 17 and 48 are 5 V, pins 1 and 24 ground.
+- Pins 6, 17 and 48 are 5 V, pins 1 and 24 ground. Pin 48 has a supply net of its own. The pad of pin 40, ground on the socket, is not connected to anything.
 - Only `/VPA`, `/DTACK`, `/RST` and `/HLT` are open drain. The buffer enables and floppy outputs drive both ways.
 - `/HLT` follows `/KRES`. If somebody else pulls `/RST`, it stays high. The old code derived it from `/RST`.
 - `/ROMEN` needs A20 = A19 under OVL as well.

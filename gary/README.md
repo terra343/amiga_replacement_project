@@ -11,11 +11,10 @@ On the v0.5 Gerbers, no pin of the socket is connected to the ground of the boar
 
 | Pin | On the 5719 | On the board |
 |---|---|---|
-| 1, 24 | ground | connect to ground |
-| 40 | not connected | leave open |
-| 48 | **5 V** | connect to 5 V or leave open. **Never to ground**: that shorts the supply |
+| 1, 24, 40 | ground | ground |
+| 6, 17, 48 | 5 V | 5 V (48 is missing on v0.5) |
 
-The notes on the board drawing list pin 48 as ground. On the chip it is a VDD pad, and the older board (July 2025) had it on 5 V too.
+**Pin 48 is 5 V, although most pinouts online, and the notes on the board drawing, say ground.** Commodore's A500 Plus service manual (page 2-13) calls it Vcc3 and pin 40 GND3. In the layout pin 48 is a supply pad too, and it alone feeds a part of the chip that pins 6 and 17 do not reach. Tying it to ground shorts the supply. Pin 40 has no connection inside the 5719R4, but is ground on the socket.
 
 # Documentation
 - [How it works](docs/DESIGN.md): memory map, bus cycles, how the chip became an FPGA design
@@ -23,4 +22,4 @@ The notes on the board drawing list pin 48 as ground. On the chip it is a VDD pa
 - [What the layout showed](decap/README.md)
 - [Specification](gary-specification.txt), corrected against the layout
 
-The files `Gerber_Gary-Repalcement...` and `Schematic_Gary-Repalcement...` belong to the older board with a Xilinx XC9572XL. Its code, `Gary.v`, is in the git history up to commit `9466b06`.
+The older design for a Xilinx XC9572XL (`Gary.v`, schematic and Gerbers) is in the git history, up to commit `bc74c03`.
