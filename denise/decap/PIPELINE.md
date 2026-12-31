@@ -32,7 +32,7 @@ Every horizontal decision is a compare against the **H counter**. That covers:
              │                             ▼
              ├── PFxH compare ─ load ─ bitplane shifters ─ taps ─ AND C_BD ─┐
              │                                                              ├─ priority ─ colour RAM ─ HAM/EHB ─ 9h serializer ─ pins
-             └── HSTART compare ─ 1-px load ─ sprite shifters ─────────────┘    (gated by CBD; collisions use CB2 = CBD & C7M2)
+             └── HSTART compare ─ 1-px load ─ sprite shifters ──────────────┘    (gated by CBD; collisions use CB2 = CBD & C7M2)
 ```
 
 ### 1. Window and display enable
