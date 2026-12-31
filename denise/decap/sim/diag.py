@@ -1,4 +1,4 @@
-"""diag.py <shard dir> [row ...]: case parameters and differing runs (x, netlist, denise.v) per row."""
+"""diag.py <shard dir> [row ...]: case parameters and differing runs (x, netlist, denise.sv) per row."""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import replay

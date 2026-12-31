@@ -1,7 +1,7 @@
 # 8373R4 / 8372R3 layout check
 
 The layout (Commodore's GDS) is extracted to a transistor netlist, simulated at switch level, and
-compared with `src/ecs8373.v` on the same 163 schedules as `decap/sim/replay.py regress`. It is
+compared with `src/` on the same 163 schedules as `decap/sim/replay.py regress`. It is
 independent of the 6502.org schematic, whose ZD and output stages needed guesses (`tools/fixups.py`).
 
 `*.txt` is git-ignored, so the netlists (`denise.txt`, `agnus.txt`) are local only.
@@ -19,7 +19,7 @@ independent of the 6502.org schematic, whose ZD and output stages needed guesses
 Extraction: a buried contact counts only where poly, diffusion and the contact overlap, and datatypes
 0 and 1 are merged.
 
-## Corrections found (applied to `src/ecs8373.v` and, through `tools/fixups.py`, to the schematic netlist)
+## Corrections found (applied to our design and, through `tools/fixups.py`, to the schematic netlist)
 
 1. Blank runs from H=$010 to $05D, not $030 to $07D. Burst ends at $052, not $072.
    Schematic: bit 5 of three comparators is drawn on the wrong row.

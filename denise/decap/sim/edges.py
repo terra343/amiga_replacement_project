@@ -1,4 +1,4 @@
-"""edges.py <shard dirs>: per row, where the netlist and denise.v start and end blank (first black
+"""edges.py <shard dirs>: per row, where the netlist and denise.sv start and end blank (first black
 run of 200+ px between x 150 and 700), with the case's BPLCON0/3."""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

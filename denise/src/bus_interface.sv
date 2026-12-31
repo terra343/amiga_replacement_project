@@ -2,16 +2,16 @@
 // Copyright 2026 Renee Cousins, The Buffee project
 //
 // The register bus.  Agnus puts a register address on RGA while CCK is high, and the data follows on
-// D in the next low half of CCK.  Nothing says whether anyone means a write: every slot carries some
+// DB in the next low half of CCK.  Nothing says whether anyone means a write: every slot carries some
 // address, $1FE when idle, and each block picks out its own.
 //
-//   step       12 13 14 15 | 0  1  2  3  4  5  6  7  8  9 10 11 12 ...
-//   CCK pin    ____________/~~~~~~~~~~~~~~~~~~~~~~~\________________/~~~
-//   RGA pin    -----------------<  address A   >-----------------------
-//   address    ................| A ........................................
-//   D pin      -----------------------------------------< data for A >--
-//   regs.write                                                 ^ step 11
-//   rams.write                                                    ^ step 12
+//   step        13 14 15  0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15
+//   CCK pin    __/~~~~~~~~~~~~~~~~~~~~~\_________________________/~~~~~~
+//   RGA pin    -------<== A==========>----------------------------------
+//   address    ---------------<== A ====================================
+//   DB pin     -----------------------------------------<= D===>--------
+//   regs.write                                             ^
+//   rams.write                                                ^
 //
 // Registers built from flip-flops take the data straight from the pins (regs).  Registers that live
 // in block RAM get the same write one clock later, from a copy (rams).

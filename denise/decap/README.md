@@ -278,11 +278,11 @@ Still open:
   sprites `+s<n>pos= +s<n>ctl= +s<n>data= +s<n>datb=`, written every line)
 * `sim/check.py` — reference colour model + self-checking scanline suite (`python3 -I sim/check.py [-v] [test…]`)
 * `sim/replay.py`, `sim/tb_replay.v`, `../sim/replay_tb.v` — lockstep replay of one register
-  schedule into this netlist and into `src/denise.v`, with a per-row pixel comparison. Schedules
+  schedule into this netlist and into `src/denise.sv`, with a per-row pixel comparison. Schedules
   come from a vAmiga trace (`trace`), synthetic horizontal scrolling (`scroll`) or the
   SHRES/blank/BRDRBLNK set (`ecs`); compared at 28 MHz.
   `sim/spralign_setup.txt` restores the setup writes the stored spralign trace lacks.
-  `replay.py regress` checks denise.v against all stored netlist logs, `replay.py pins` checks the
+  `replay.py regress` checks denise.sv against all stored netlist logs, `replay.py pins` checks the
   whole FPGA top at its pins (`../sim/pins_tb.v`).  See PIPELINE.md.
 * `PIPELINE.md` — what gates bitplanes and sprites (window, BPL1DAT arm, scroll compare, sprite
-  start), measured alignment, and the denise.v differences found by replay.
+  start), measured alignment, and the differences to our design found by replay.

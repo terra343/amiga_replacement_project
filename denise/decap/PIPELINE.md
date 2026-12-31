@@ -4,6 +4,8 @@ This is a summary of `gen/denise8373_sheet1.v`, the netlist the decap produced.
 
 The net names are the schematic's. Some of them are misleading; notes below say where.
 
+> **About file names.** Our design was rewritten on 2026-12-30, with the same behaviour ([../docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md)). This document still speaks of the version before: `src/ecs8373.v` (the video path) is now `beam.sv`, `bitplanes.sv`, `sprites.sv`, `layer_priority.sv` and the stages after it; `denise.v` is now `denise.sv` with `bus_interface.sv` and `control_registers.sv`; `quad.v` is `quadrature_counter.sv`; `clock.v` is `pll.sv` and `cck_sync.sv`. Its `phase` is `step` - 3, `lat2_en` is `mid`, `lat1_en` is `last`, and the define `NETLIST_LDAT` is `NETLIST_LOAD_RACE`. `NETLIST_HC0` and the `cfg_aga` pipeline are gone.
+
 **Units used throughout:**
 - One "lores pixel" (lp) is one 7 MHz cycle, which is one H count.
 - CCK is the colour clock, equal to 2 lp. It is also one register slot on the bus.
@@ -193,7 +195,7 @@ Since 2026-12-26 denise.v's ECS video path is `../src/ecs8373.v`, written from t
 - VHPOSW: H = 2 x D[7:0] in the second half of slot s+2, the same timing as a strobe's H = 2. denise.v used to load it 4 lp off; no test had ever written it.
 - Colour RAM is three 16 x 14 block RAMs (S, M, N ports), read once per cycle.
 
-**Size** (HX8K, whole design, nextpnr): 2316 of 7680 logic cells (30%), 3 block RAMs, about 85 MHz against the 57 MHz needed.
+**Size** (before the rewrite; HX8K, whole design, nextpnr): 2316 of 7680 logic cells (30%), 3 block RAMs, about 85 MHz against the 57 MHz needed.
 
 ## Pins and clocks (src/clock.v, src/top.v)
 

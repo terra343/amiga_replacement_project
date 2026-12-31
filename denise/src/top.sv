@@ -26,7 +26,7 @@ module top (
   pll      pll      (.c7m(C7M), .clk);
   cck_sync cck_sync (.clk, .cck(CCK), .step);
 
-  // The blank pin is taken as C7M rises, at the start of a cell
+  // The blank pin is taken just before C7M rises, at the start of a cell
   logic cbl_n = 1'b1;
   always_ff @(posedge clk) if (step[2:0] == 3'd0) cbl_n <= CSYNC_n;
 

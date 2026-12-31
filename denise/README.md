@@ -15,6 +15,15 @@ Denise is the display chip of the Amiga. It is known to be stateless and does no
 # Status
 At this point, Denise is a functionally complete Super Denise.
 
+It is written in SystemVerilog and built with free software only: [Yosys](https://github.com/YosysHQ/yosys), [nextpnr](https://github.com/YosysHQ/nextpnr) and [IceStorm](https://github.com/YosysHQ/icestorm), and [Verilator](https://www.veripool.org/verilator/) for the tests. `make` builds the bitstream, `make test` runs the tests.
+
+# Documentation
+- [How it is built](docs/ARCHITECTURE.md): what Denise does, the blocks, why it is not a copy of the chip. Start here.
+- [Clocks, bus and pipeline](docs/TIMING.md)
+- [From bits to colours](docs/PIXELS.md): bitplanes, sprites, priority, SHRES, HAM, genlock
+- [How it is tested](docs/TESTING.md)
+- [The netlist of the original chip](decap/README.md) and [what was learned from it](decap/PIPELINE.md)
+
 ## Credits
 The ECS video path is based on the transistor level dissection of the 8373R4 Super Denise by **Frank Wolf** and **ttlworks**, published on the 6502.org forum: [Amiga 8373R4 Denise dissection](https://6502.org/forum/viewtopic.php?t=8947). Our thanks to both of them; an exact Super Denise would not have been possible without their work.
 
@@ -25,12 +34,12 @@ Additional logic verification was performed against the Lisa schematics files wh
 ## Denise OCS/ECS "Super Denise"
 This is a drop-in replacement for Amiga 1000 and early Amiga 500 and 2000 machines. This supports
 - It can interface with a real Amiga OCS/ECS HW
-- It uses the 7 MHz clock (C7M) to generate a 56 MHz master clock
-- CDAC, CCK and CCKQ phases are reconstructed from CCK and PLL clock
+- It uses the 7 MHz clock (C7M) to generate a 56 MHz master clock, the only clock in the design
+- The position within a colour clock is counted, in step with the CCK pin
 - Data bus (DB) is latched one cycle after address bus (RGA)
 - The design does not have (nor needs) a reset input
 - The design uses strobe cycles for the vertical blanking and lines lengths
-- The design size is currently ~30% of an iCE40 HX
+- The design size is currently ~19% of an iCE40 HX8K (and half of its block RAM)
 - Supports original chip set modes, including HAM and Enhance Half Bright
 - Quadrature (mouse) decoding of both mouse inputs (MxH/MxV)
 - 32-colour look up table with dual port memory (CLUT)

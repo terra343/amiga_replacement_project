@@ -1,4 +1,4 @@
-"""den.py netdir build : rerun only denise.v against stored layout net.logs, fast compare at -12"""
+"""den.py netdir build : rerun only denise.sv against stored layout net.logs, fast compare at -12"""
 import os as _os; DECAP=_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 import os,sys,subprocess,concurrent.futures as cf,collections,re,json
 D=(DECAP+'/sim'); sys.path.insert(0,D); import replay

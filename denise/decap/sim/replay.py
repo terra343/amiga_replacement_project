@@ -259,7 +259,7 @@ def load(out):
         z = [p[1] for p in net[r]]
         for x in range(1, w):
             if z[x] is not None and (z[x - 1] is None or x > 1 and z[x - 2] is None): net[r][x] = (net[r][x][0], None)
-        if bev and brows:     # burst active: netlist BST# = 0, denise.v burst = 1
+        if bev and brows:     # burst active: netlist BST# = 0, denise.sv burst = 1
             nb = [bat(tL + x * px + px / 2) for x in range(w)]
             nbst[r] = [None if v not in '01' else v == '0' for v in nb]
             dbst[r] = [c == '1' for c in brows[i]]
@@ -277,7 +277,7 @@ def load(out):
 def write_edges(out):
     """{row: SHRES pixels around a BPLCON0/BPLCON3 write}.  ZD# follows these registers through open switches,
     in the C7M half in which the write lands.  The netlist has the data on the bus early in the slot, a real Agnus
-    only 50 ns before CCK rises and denise.v takes it there, so ZD# may be up to 2 pixels late."""
+    only 50 ns before CCK rises and denise.sv takes it there, so ZD# may be up to 2 pixels late."""
     s = [int(l[:3], 16) for l in open(f'{out}/sched.hex')]
     m = [int(l, 16) for l in open(f'{out}/marks.hex')]
     res = {}
@@ -327,8 +327,8 @@ def compare(out, quiet=False):
                   + (f', burst {len(bmiss)} differ from x={bmiss[:4]}' if bmiss else ''))
     rbad = [(i, a, b) for i, (a, b) in enumerate(zip(nrd, drd))
             if a[0] != b[0] or any(x != y and x not in 'xz' for x, y in zip(a[1], b[1]))]   # netlist X: power-up
-    if len(nrd) != len(drd): print(f'reads: netlist {len(nrd)}, denise.v {len(drd)}')
-    for i, a, b in rbad[:20]: print(f'read {i}: netlist {a[0]:03x}={a[1]}  denise.v {b[0]:03x}={b[1]}')
+    if len(nrd) != len(drd): print(f'reads: netlist {len(nrd)}, denise.sv {len(drd)}')
+    for i, a, b in rbad[:20]: print(f'read {i}: netlist {a[0]:03x}={a[1]}  denise.sv {b[0]:03x}={b[1]}')
     print(f'{out}: ' + ('all rows agree' if not bad else f'{bad}/{len(order)} rows differ')
           + f'; reads {len(nrd) - len(rbad)}/{len(nrd)} agree')
     return bad + len(rbad) + (len(nrd) != len(drd)), res

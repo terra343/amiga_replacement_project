@@ -1,4 +1,4 @@
-"""seg.py <shard dir> <row> [x0 x1]: netlist and denise.v values side by side, as runs."""
+"""seg.py <shard dir> <row> [x0 x1]: netlist and denise.sv values side by side, as runs."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import replay

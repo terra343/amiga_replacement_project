@@ -1,5 +1,7 @@
 # UAE Denise Timing vs. RTL
 
+> Written against an early version of `denise.v`. The files, line numbers and most findings no longer apply; kept for its description of UAE.
+
 ## Scope and Confidence
 
 This comparison uses the checked-in UAE rewrite in `uae/custom.cpp` and the Denise renderer in `uae/drawing.cpp`, against `denise/src/denise.v` and its clock/integration modules. UAE has a cycle-oriented Agnus/RGA scheduler, but its Denise output is reconstructed by software renderers. Its rules are strong behavioral evidence, not a gate-level timing specification. The local clock notes are design documentation, not an independent measurement of a physical chip.

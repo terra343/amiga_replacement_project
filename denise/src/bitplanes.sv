@@ -71,9 +71,10 @@ module bitplanes (
     by_one    <= ~(ctrl.hires | shres_q);
   end
 
-  // The transistor netlist shows a load in the cell where BPLxDAT moves to waiting taking the new word
-  // and losing the old one.  On a real Amiga that would crop the picture at one scroll value, and does
-  // not happen.  The define is for comparing with that netlist (decap/sim/replay.py).
+  // In the transistor netlist a load in the cell where BPLxDAT moves to waiting takes the new word, and
+  // the old one is lost.  Built that way, this design cropped the picture at one scroll value in an
+  // A500+, so here the old word is loaded.  The define is for comparing with the netlist
+  // (decap/sim/replay.py).
 `ifdef NETLIST_LOAD_RACE
   localparam bit LOAD_RACE = 1'b1;
 `else

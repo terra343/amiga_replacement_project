@@ -8,8 +8,9 @@
 //
 //   PFxP = 2:    pair 0   pair 1   | playfield x |   pair 2   pair 3
 //
-// Values above 4 make no sense, and what then happens (the playfield loses even against nothing, but
-// still hides what is behind it) is used by some games.
+// Values above 4 make no sense, but games have used them.  The playfield then never counts as in
+// front, not even where there is no sprite.  In dual playfield mode such pixels get colour 0, and the
+// other playfield does not show through.
 //
 // In dual playfield mode it is first decided which playfield is in front of the other, and only that
 // one is compared with the sprites.
