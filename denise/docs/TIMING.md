@@ -75,41 +75,51 @@ high, taken in step 3, and the quadrature phase while it is low, taken in step 1
 
 ## The pipeline
 
-What happens to one lores pixel, from "hpos has its position" to the pins. The columns are cells of eight clocks:
+Every cell goes through six stages, and a new cell enters at every step of hpos. A column is one cell of eight
+clocks; where two stages share a cell, each has half of it.
 
 ```
-       cell n          cell n+1        cell n+2        cell n+3        cell n+4                  
-   |----mid----last|----mid----last|----mid----last|----mid----last|----mid----last|             
-                                                                                                 
-    hpos = H                                                                                     
-    compare:                                                                                     
-     sprite start,                                                                               
-     scroll position                                                                             
-                    shift registers                                                              
-                     load or shift                                                               
-                     (slots 0-5)                                                                 
-                     priority ----.                                                              
-                                  v                                                              
-                               [layers]                                                          
-                                     colour                                                      
-                                     numbers                                                     
-                                         v                                                       
-                                     [s,m,n_addr]                                                
-                                         palette                                                 
-                                              v                                                  
-                                          [colours]                                              
-                                                     HAM, half-brite                             
-                                                     sprite or                                   
-                                                     playfield                                   
-                                                               v                                 
-                                                            [s_out, m_out]                       
-                                                                      p0  p1  p2  p3             
-                                                                      on the pins, from slot 1   
-                                                                                                 
-   stage 0          stage 0 and 1    stages 2 and 3   stage 4          stage 5                   
-   beam, bitplanes, layer_priority   colour_select,   colour_mixer     pixel_output              
-   sprites                           palette                                                                                    
+ hpos        | H       | H+1     | H+2     | H+3     | H+4     | H+5     | H+6     |
+
+ pixel H     | CMP     | SHF PRI | SEL PAL | MIX     | OUT     |
+ pixel H+1             | CMP     | SHF PRI | SEL PAL | MIX     | OUT     |
+ pixel H+2                       | CMP     | SHF PRI | SEL PAL | MIX     | OUT     |
 ```
+
+| | Stage | | Where |
+|---|---|---|---|
+| CMP | 0 | compare hpos with sprite positions and scroll values | `sprite_bank`, `bitplanes` |
+| SHF | 0 | load or shift | `sprite_bank`, `bitplanes` |
+| PRI | 1 | who is in front | `layer_priority` |
+| SEL | 2 | colour numbers | `colour_select` |
+| PAL | 3 | read the palette | `palette` |
+| MIX | 4 | sprite or playfield, HAM, half-brite | `colour_mixer` |
+| OUT | 5 | pixels to the pins | `pixel_output` |
+
+The same for pixel H alone, clock by clock. Digits say which sprite, plane or pixel has its turn:
+
+```
+ hpos            | H      | H+1    | H+2    | H+3    | H+4    | H+5
+ slot            |01234567|01234567|01234567|01234567|01234567|01234567
+
+ CMP  sprites    |0246....|
+      sprites    |1357....|
+      scroll     |...#....|
+ SHF  sprites             |0246....|
+      sprites             |1357....|
+      planes              |123456..|
+ PRI                      |......##|
+ SEL                               |####....|
+ PAL                               |.......#|
+ MIX  HAM                                   |....####|
+      choice                                |########|
+ OUT  lores                                          |.0000000|0
+      hires                                          |.0000111|1
+      SHRES                                          |.0011223|3
+```
+
+hpos itself moves on in mid cell; the columns have its value in slots 0 to 3. OUT is one clock late because of the
+flip-flops at the pins.
 
 So a sprite with HSTART = H is on the pins while hpos is H+4. The genlock pin goes
 through the same stages. The blank skips some, as its positions in `beam.sv` allow for that, and so does the burst.
@@ -118,6 +128,13 @@ The display window opens one cell earlier than that: its compare works on the ce
 
 On **long lines** (NTSC has one every other line, marked by STRLONG) the last stage takes one cell more for
 colours, blank, burst and genlock. Without this, there's no dot crawl.
+
+```
+ hpos        | H       | H+1     | H+2     | H+3     | H+4     | H+5     |
+
+ short line  | CMP     | SHF PRI | SEL PAL | MIX     | OUT     |
+ long line   | CMP     | SHF PRI | SEL PAL | MIX     | wait    | OUT     |
+```
 
 ## The horizontal line
 
