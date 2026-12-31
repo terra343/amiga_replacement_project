@@ -8,20 +8,11 @@ The files herein are presented as a work-in-progress.
 
 ReAgnus as developed by Stephen Leary the patents and any documentation included here for reference and may be considered Public Domain. I claim no licensing on any of these.
 
-Everything developed by the Buffee Project, including ReAgnus (code named Willoe), is under the [Creative Commons Attribution-NonCommercial 4.0 International License](LICENSE.md) (CC BY-NC 4.0). No part of which shall be used for any commercial gains without express and written permission from The Buffee Project.
-
-Files that carry the copyright or license of someone else stay under the terms of their authors. Among them are:
-- `paula/Paula.v`, based on work by Frederic Requin: GPL 3 or later
-- `denise/unused`, by Frederic Requin and Dennis van Weeren: GPL 3 or later
-- `agnus/tf`, by Stephen Leary
-- `cia`, by Rodolphe de Saint Léger and Niklas Ekström
-- `gary/Gary.v`, based on work by Matthias Heinrichs, and the files in `other`
+Our own work, including ReAgnus as developed by the Buffee Project (code named Willoe), is under the [Creative Commons Attribution-NonCommercial 4.0 International License](LICENSES/CC-BY-NC-4.0.md). No part of which shall be used for any commercial gains without express and written permission from The Buffee Project. Some folders still contain older code under other terms; [LICENSE.md](LICENSE.md) lists them all.
 
 This is an attempt to make clean Verilog sources for each chip on the Amiga. Unlike MiniMig and related implementations, this seeks to maintain perfect compatibility with the whole chip and the whole chip only to serve as a second-source to the slowly disappearing stock of Amiga chips. These will be drop-in replacements.
 
 To view the plan of record for each chip, please visit the README.md for each project.
-
-Much of the work is based on the excellent efforts of Dennis van Weeren and Frederic Requin (https://github.com/fredrequin).
 
 Special thanks to Frank Wolf and ttlworks, and to the [6502.org forum](https://6502.org/forum/) that hosts their work, for the transistor level dissections of [Paula (8364R7)](https://6502.org/forum/viewtopic.php?t=7681) and [Super Denise (8373R4)](https://6502.org/forum/viewtopic.php?t=8947).
 

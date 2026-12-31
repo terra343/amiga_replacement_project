@@ -1,14 +1,7 @@
 # License
 (c) Copyright 2025, 2026 Renee Cousins, The Buffee Project
 
-Denise is licensed under [Creative Commons Attribution-NonCommercial 4.0 International](../LICENSE.md) (CC BY-NC 4.0). It comes without any warranty.
-
-Not covered, as it is the work of others:
-- `unused/`: older code, not part of the design, (c) 2011, 2012 Frederic Requin and (c) 2006, 2007 Dennis van Weeren, under the [GNU General Public License](http://www.gnu.org/licenses/), version 3 or later
-- the schematic of the 8373R4, see [Credits](#credits)
-- `refs/`: documents from Commodore and others
-
-Versions before the rewrite of December 2026 (commit `0d3a53a`) were based on Frederic Requin's Denise and stay under the GPL. `denise.bin` is still a build of such a version, commit `3a16285`.
+Denise is licensed under Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0), without any warranty. [LICENSE.md](LICENSE.md) has the details and the exceptions.
 
 # Denise
 Denise is the display chip of the Amiga. It is known to be stateless and does not require reset. There are three main variations of Denise; OCS Denise, ECS Denise and in the AGA era was expanded to 32-bit and renamed Lisa.
