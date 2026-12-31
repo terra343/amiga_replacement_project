@@ -16,3 +16,4 @@ __pycache__/
 /8373r4_dissection/
 # kept despite *.txt
 !decap/sim/spralign_setup.txt
+build/

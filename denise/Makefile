@@ -1,46 +1,73 @@
-PROJ    = denise
-FILES   = $(wildcard src/*.v) $(wildcard src/*.sv)
-PINMAP  = constraints/denise.pcf
-DEVICE  = hx8k
-PACKAGE = cb132
-VAMIGA ?= /tmp/vamiga-derived/Build/Products/Release/Headless
-VAMIGA_TS ?= $(HOME)/Dev/vAmigaTS/Denise/Sprites/align/spralign
-VAMIGA_TRACE ?= /tmp/spralign_plus_denise.tsv
+# Super Denise for the iCE40HX8K.  Needs yosys, nextpnr-ice40, icestorm and, for the tests, verilator.
+#
+#   make            build/denise.bin
+#   make test       lint, stress test against stored signatures, demo picture (under a minute)
+#   make netlist-test  compare with the transistor netlist (needs its stored logs, see docs/TESTING.md)
+#   make prog       write denise.bin to the flash of the board on the FT4232H
+#   make release    copy build/denise.bin to denise.bin, the one kept in git
 
-all: $(PROJ).bin
+CORE    := $(shell cat src/denise.f)
+FPGA    := $(CORE) src/pll.sv src/cck_sync.sv src/top.sv
+PINMAP  := constraints/denise.pcf
+DEVICE  := hx8k
+PACKAGE := cb132
+MHZ     := 57
 
-stats: $(FILES)
-	yosys -p "tee -q hierarchy -top top; tee -q proc; tee -q opt; stat" $(FILES)
+B         := build
+VERILATOR := verilator --binary --timing -O3 -Wno-fatal
 
-sim-render:
-	verilator --binary --timing -Wno-fatal --top-module spralign_smoke_tb --Mdir test-output/obj_dir src/denise.v src/quad.v src/ecs8373.v sim/spralign_smoke_tb.v
-	test-output/obj_dir/Vspralign_smoke_tb
-	sips -s format tiff test-output/rtl_spralign_smoke.ppm --out test-output/rtl_spralign_smoke.tiff
+all: $(B)/denise.bin
 
-sim-replay:
-	verilator --binary --timing -Wno-fatal --top-module spralign_trace_tb --Mdir test-output/trace_obj_dir src/denise.v src/quad.v src/ecs8373.v sim/spralign_trace_tb.v
-	test-output/trace_obj_dir/Vspralign_trace_tb +trace=test-output/spralign_plus_replay.tsv
-	sips -s format tiff test-output/rtl_spralign_plus_trace.ppm --out test-output/rtl_spralign_plus_trace.tiff
+$(B):
+	mkdir -p $@
 
-trace-replay:
-	cp $(VAMIGA_TS)/spralign.adf /tmp/Sprites_align_spralign_plus.adf
-	cd $(VAMIGA_TS) && VAMIGA_DENISE_TRACE=$(VAMIGA_TRACE) $(VAMIGA) spralign_plus.retrosh
-	ruby sim/prepare_vamiga_trace.rb $(VAMIGA_TRACE) test-output/spralign_plus_replay.tsv
-	$(MAKE) sim-replay
+# ---- FPGA
+$(B)/denise.json: $(FPGA) | $(B)
+	yosys -q -l $(B)/yosys.log -p "read_verilog -sv $(FPGA); synth_ice40 -top top -json $@"
 
-%.json: $(FILES)
-	yosys -q -p "synth_ice40 -json $@ -top top" $(FILES)
+$(B)/denise.asc: $(B)/denise.json $(PINMAP)
+	nextpnr-ice40 -q -l $(B)/nextpnr.log --freq $(MHZ) --$(DEVICE) --package $(PACKAGE) --pcf $(PINMAP) --json $< --asc $@
+	@grep -E "ICESTORM_(LC|RAM):" $(B)/nextpnr.log | head -2; grep "Max frequency" $(B)/nextpnr.log | tail -1
 
-%.asc: %.json $(PINMAP)
-	nextpnr-ice40  --freq 57 --$(DEVICE) --package $(PACKAGE) --pcf $(PINMAP) --json $< --asc $@
-
-%.bin: %.asc
+$(B)/denise.bin: $(B)/denise.asc
 	icepack $< $@
 
-prog: $(PROJ).bin
+release: $(B)/denise.bin
+	cp $< denise.bin
+
+prog: denise.bin
 	iceprog -d i:0x0403:0x6011 $<
 
-clean:
-	rm -f *.json *.asc *.bin
+# ---- tests
+test: lint stress demo
 
-.PHONY: all prog clean stats sim-render sim-replay trace-replay
+lint: | $(B)
+	verilator --lint-only -Wall -Wno-PROCASSINIT -Wno-UNUSEDSIGNAL -f src/denise.f --top-module denise
+
+$(B)/%/run: sim/%.sv $(CORE) | $(B)
+	$(VERILATOR) --top-module $* --Mdir $(@D) -o run -f src/denise.f $< > $(B)/$*.log 2>&1 || { cat $(B)/$*.log; exit 1; }
+
+stress: $(B)/stress_tb/run
+	$< | grep '^lines' > $(B)/stress.txt
+	diff sim/stress.golden $(B)/stress.txt && echo "stress test: no differences"
+
+golden: $(B)/stress_tb/run
+	$< | grep '^lines' > sim/stress.golden
+
+demo: $(B)/demo_tb/run
+	$< +out=$(B)/demo.ppm | grep wrote
+
+netlist-test:
+	python3 -I decap/sim/replay.py regress
+	python3 -I decap/sim/replay.py pins
+
+# replay a trace made by vAmiga and sim/prepare_vamiga_trace.rb: make replay TRACE=file.tsv
+TRACE ?= test-output/spralign_plus_replay.tsv
+replay: $(B)/replay_tb/run
+	$< +trace=$(TRACE) +height=285 +out=$(B)/replay.ppm
+
+clean:
+	rm -rf $(B)
+
+.PHONY: all release prog test lint stress golden demo netlist-test replay clean
+.SECONDARY:

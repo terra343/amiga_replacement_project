@@ -1,10 +1,13 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Renee Cousins, The Buffee project
 `timescale 1ns/1ps
-// Pin-level replay: drives top.v the way an Amiga does (Agnus 390544 and Denise 390110 AC tables) from
+
+// Pin-level replay: drives top.sv the way an Amiga does (Agnus 390544 and Denise 390110 AC tables) from
 // the same schedule files as decap/sim/tb_replay.v, and writes the RGB/ZD/burst pins at 28 MHz, one row
-// per mark, in the format of replay_tb.v.  RGA and D are garbage outside their guaranteed windows.
+// per mark, in the format of replay_tb.sv.  RGA and D are garbage outside their guaranteed windows.
 //   +sched= +marks= +mouse= <hex>  +nslots=<n> +height=<rows> +out=<ppm> +zdout= +bstout=
 //   +pll=<ps>: 56 MHz clock edge after a C7M edge (0..17624)   +start=<n>: clock starts n edges late
-//   +jit=<ps>: random clock jitter, +- this much   +kick=<slot>: knock the phase counter off there
+//   +jit=<ps>: random clock jitter, +- this much   +kick=<slot>: knock the step counter off there
 //   +lat=<ticks>: pin latency (56 MHz ticks) that is taken off the captured pictures (default -2: with the
 //   netlist's clocks right, the pins change within a tick or so of the chip's)
 module SB_PLL40_CORE #(parameter FEEDBACK_PATH = "SIMPLE", parameter [3:0] DIVR = 0, parameter [6:0] DIVF = 0,
@@ -86,7 +89,7 @@ module pins_tb;
         dbo <= #(8 * TK - 50.0) (prv[24:16] != 9'h1fe) ? prv[15:0] : $random;
         dbo <= #(8 * TK + 5.0) $random;
       end else dbe <= 1'b0;
-      if (slot == kick) dut.clock.phase = dut.clock.phase + 4'd5;
+      if (slot == kick) dut.cck_sync.step = dut.cck_sync.step + 4'd5;
       slot = slot + 1;
       if (slot > nslots) finish;
     end
@@ -109,11 +112,11 @@ module pins_tb;
     end
   end
 
-  // phase changes other than +1 after the start
-  reg [3:0] ph = 0; integer slips = 0;
-  always @(negedge dut.clk_56m) begin
-    if (go && dut.clock.phase != ph + 4'd1) begin slips = slips + 1; $display("slip at slot %0d", slot); end
-    ph <= dut.clock.phase;
+  // step changes other than +1 after the start
+  reg [3:0] st = 0; integer slips = 0;
+  always @(negedge dut.clk) begin
+    if (go && dut.step != st + 4'd1) begin slips = slips + 1; $display("slip at slot %0d", slot); end
+    st <= dut.step;
   end
 
   task finish; begin
@@ -125,6 +128,6 @@ module pins_tb;
       for (i = 0; i < W * height; i = i + 1) begin $fwrite(fd, "%0d", frame[i][24]); if (i % W == W - 1) $fwrite(fd, "\n"); end $fclose(fd); end
     if ($value$plusargs("bstout=%s", fo)) begin fd = $fopen(fo, "w");
       for (i = 0; i < W * height; i = i + 1) begin $fwrite(fd, "%0d", frame[i][25]); if (i % W == W - 1) $fwrite(fd, "\n"); end $fclose(fd); end
-    $display("rows %0d phase %0d slips %0d", nrow, dut.clock.phase, slips); $finish;
+    $display("rows %0d step %0d slips %0d", nrow, dut.step, slips); $finish;
   end endtask
 endmodule

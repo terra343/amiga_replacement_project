@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lockstep replay: feed one register schedule to the 8373 netlist and to denise.v, compare pixels.
+"""Lockstep replay: feed one register schedule to the 8373 netlist and to src/denise.sv, compare pixels.
 
   replay.py trace <trace.tsv> <rows> <outdir> [--setup FILE]
       Rows (comma list) from a prepare_vamiga_trace.rb TSV. Each row is replayed with the row before
@@ -17,12 +17,12 @@
       and compares. ZD pixels right at a BPLCON0/BPLCON3 write are counted, not failed (write_edges).
   replay.py compare <outdir>
   replay.py regress [dir]
-      denise.v only (under a minute): every stored schedule in sim/regress/ against its stored netlist
+      denise.sv only (seconds): every stored schedule in sim/regress/ against its stored netlist
       log. After a change to the netlist (gen/) the logs must be made again with run or fuzz.
 
   replay.py pins [dir] [--pll 0,4400,..] [--start 0,1,..] [--only NAME,NAME] [--jit PS]
-      The whole FPGA top (src/top.v, src/clock.v) at its pins, driven with the Agnus/Denise data sheet
-      timing (sim/pins_tb.v), against the same stored netlist logs. --pll is where the PLL puts its 56 MHz
+      The whole FPGA top (src/top.sv) at its pins, driven with the Agnus/Denise data sheet
+      timing (sim/pins_tb.sv), against the same stored netlist logs. --pll is where the PLL puts its 56 MHz
       edge (ps, 0..17624), --start which of the 16 edges in a CCK it starts on.
 
 Every write lands in the same CCK slot for both models. Rows are compared at 1432 SHRES pixels
@@ -39,10 +39,10 @@ DENISE = os.path.dirname(DECAP)
 GEN = ['lib/primitives.v', 'lib/colour_ram.v', 'gen/denise8373_sheet1.v', 'gen/blk_9h_gun.v',
        'gen/blk_sprite.v', 'gen/blk_joy.v', 'gen/blk_clx.v']
 W, HPX = 716, 70.5
-# denise.v differs from the netlist on purpose here (see src/ecs8373.v); NETLIST=0 builds it as shipped
-NETLIST = [] if os.environ.get('NETLIST') == '0' else ['-DNETLIST_LDAT'] + (['-DNETLIST_HC0'] if os.environ.get('HC0') == '1' else [])  # HC0=1: logs from before 2026-12-27's H reset fix
-# capture origin of denise.v against the netlist, in hires pixels (k SHRES pixels each): constant,
-# the latency of src/ecs8373.v
+# denise.sv differs from the netlist on purpose here (see src/bitplanes.sv); NETLIST=0 builds it as shipped
+NETLIST = [] if os.environ.get('NETLIST') == '0' else ['-DNETLIST_LOAD_RACE']
+# capture origin of denise.sv against the netlist, in hires pixels (k SHRES pixels each): constant,
+# its latency
 DEN_OFF = -6.0
 
 
@@ -191,7 +191,7 @@ def build(top):
     subprocess.run(['iverilog', '-g2005', '-I.', '-s', 'tb_replay', '-o', f'{b}/replay.vvp'] + GEN + ['sim/tb_replay.v'],
                    cwd=DECAP, check=True)
     subprocess.run(['verilator', '--binary', '--timing', '-Wno-fatal', *NETLIST, '--top-module', 'replay_tb', '--Mdir', f'{b}/vobj',
-                    'src/denise.v', 'src/quad.v', 'src/ecs8373.v', 'sim/replay_tb.v'], cwd=DENISE, check=True,
+                    '-f', 'src/denise.f', 'sim/replay_tb.sv'], cwd=DENISE, check=True,
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return b
 
@@ -337,30 +337,43 @@ def compare(out, quiet=False):
 compare.edge = 0      # ZD pixels let through as write edges
 
 
-def regress(top, jobs=os.cpu_count()):
+def compare_quiet(job):
+    """(directory, capture offset) -> (rows, failures, ZD pixels let through, report); for a process pool"""
     import contextlib, io
+    global DEN_OFF
+    d, DEN_OFF = job
+    compare.edge = 0
+    with contextlib.redirect_stdout(io.StringIO()) as f: n, res = compare(d, quiet=True)
+    return len(res), n, compare.edge, f.getvalue() if n else ''
+
+
+def compare_all(dirs, jobs):
+    from concurrent.futures import ProcessPoolExecutor
+    with ProcessPoolExecutor(jobs) as pool: return list(pool.map(compare_quiet, [(d, DEN_OFF) for d in dirs]))
+
+
+def regress(top, jobs=os.cpu_count()):
     top = os.path.abspath(top)
     dirs = sorted(d for d in (f'{top}/{n}' for n in os.listdir(top)) if os.path.exists(f'{d}/net.log'))
     b = build(top)
     run_all([c for d in dirs for c in sim_cmds(d, b, False)], jobs)
-    rows = bad = 0
-    for d in dirs:
-        with contextlib.redirect_stdout(io.StringIO()) as f: n, res = compare(d, quiet=True)
-        rows += len(res); bad += n
-        if n: print(f.getvalue(), end='')
+    rows = bad = edge = 0
+    for r, n, e, text in compare_all(dirs, jobs):
+        rows += r; bad += n; edge += e
+        print(text, end='')
     print(f'{rows} rows in {len(dirs)} schedules: ' + ('ALL AGREE' if not bad else f'{bad} failures')
-          + f' ({compare.edge} ZD pixels at BPLCON0/3 writes let through)')
+          + f' ({edge} ZD pixels at BPLCON0/3 writes let through)')
     return bad
 
 
 def pins(top, plls=(8800,), starts=(0,), only=None, jit=0, jobs=os.cpu_count()):
     global DEN_OFF
-    import contextlib, io, shutil
+    import shutil
     top = os.path.abspath(top)
     dirs = [d for d in sorted(os.listdir(top)) if os.path.exists(f'{top}/{d}/net.log') and (not only or d in only)]
     b = f'{top}/_build'; os.makedirs(b, exist_ok=True)
     subprocess.run(['verilator', '--binary', '--timing', '-Wno-fatal', *NETLIST, '--top-module', 'pins_tb', '--Mdir', f'{b}/pobj',
-                    'src/top.v', 'src/clock.v', 'src/denise.v', 'src/quad.v', 'src/ecs8373.v', 'sim/pins_tb.v'],
+                    '-f', 'src/denise.f', 'src/cck_sync.sv', 'src/pll.sv', 'src/top.sv', 'sim/pins_tb.sv'],
                    cwd=DENISE, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     cmds, runs = [], []
     for p in plls:
@@ -377,10 +390,9 @@ def pins(top, plls=(8800,), starts=(0,), only=None, jit=0, jobs=os.cpu_count()):
     run_all(cmds, jobs)
     old, DEN_OFF = DEN_OFF, 0           # the bench takes the latency off itself
     tot = {}
-    for p, s, d, o in runs:
-        with contextlib.redirect_stdout(io.StringIO()) as f: n, res = compare(o, quiet=True)
-        t = tot.setdefault((p, s), [0, 0]); t[0] += len(res); t[1] += n
-        if n: print(f.getvalue(), end='')
+    for (p, s, d, o), (r, n, e, text) in zip(runs, compare_all([o for p, s, d, o in runs], jobs)):
+        t = tot.setdefault((p, s), [0, 0]); t[0] += r; t[1] += n
+        print(text, end='')
         shutil.rmtree(o)
     DEN_OFF = old
     for (p, s), (rows, bad) in tot.items():
