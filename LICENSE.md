@@ -11,7 +11,7 @@ Every folder has its own license. The aim is one license, CC BY-NC 4.0, for all 
 | [gary](gary/LICENSE.md) | CC BY-NC 4.0 | not the schematic and the specification |
 | [agnus](agnus/LICENSE.md) | CC BY-NC 4.0 | `tf` and `ice` differ |
 | [paula](paula/LICENSE.md) | GPL 3 or later | `Better_Audio.v`: CC BY-NC 4.0 |
-| [cia](cia/LICENSE.md) | none stated | by others |
+| [cia](cia/LICENSE.md) | CC BY-NC 4.0 | not the schematic and the specification |
 | [other](other/LICENSE.md) | none stated | by others |
 
 The texts: [CC BY-NC 4.0](LICENSES/CC-BY-NC-4.0.md), [GPL 3](LICENSES/GPL-3.0-or-later.txt)

@@ -1,0 +1,9 @@
+src/cia_pkg.sv
+src/quiet.sv
+src/edge_catcher.sv
+src/port.sv
+src/timer.sv
+src/tod.sv
+src/serial.sv
+src/interrupts.sv
+src/cia.sv

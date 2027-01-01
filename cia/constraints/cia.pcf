@@ -1,0 +1,47 @@
+# Pins of the 8520 on the 40-pin base design, option C "CIA" (amiga40dip, Rev 0.7)
+#
+# Many balls that are free here are tied to ground on the board: never drive a pin that is not in this list.
+# The pull-ups are where the 8520 has them. /IRQ and /PC have none.
+
+set_io CLK      P7                  # 100 MHz oscillator
+
+                                    # PIN 1  GND
+set_io -pullup yes PA[0]  P5        # PIN 2
+set_io -pullup yes PA[1]  M6        # PIN 3
+set_io -pullup yes PA[2]  P4        # PIN 4
+set_io -pullup yes PA[3]  L6        # PIN 5
+set_io -pullup yes PA[4]  P3        # PIN 6
+set_io -pullup yes PA[5]  M3        # PIN 7
+set_io -pullup yes PA[6]  P2        # PIN 8
+set_io -pullup yes PA[7]  M4        # PIN 9
+set_io -pullup yes PB[0]  L4        # PIN 10
+set_io -pullup yes PB[1]  A1        # PIN 11
+set_io -pullup yes PB[2]  A2        # PIN 12
+set_io -pullup yes PB[3]  C4        # PIN 13
+set_io -pullup yes PB[4]  C5        # PIN 14
+set_io -pullup yes PB[5]  A4        # PIN 15
+set_io -pullup yes PB[6]  D5        # PIN 16
+set_io -pullup yes PB[7]  A5        # PIN 17
+set_io PC_n     C6                  # PIN 18
+set_io -pullup yes TOD    A6        # PIN 19
+                                    # PIN 20 5V
+set_io IRQ_n    C11                 # PIN 21
+set_io RW       A12                 # PIN 22
+set_io CS_n     C12                 # PIN 23
+set_io -pullup yes FLAG_n B14       # PIN 24
+set_io PHI2     D11                 # PIN 25
+set_io DB[7]    C14                 # PIN 26
+set_io DB[6]    D12                 # PIN 27
+set_io DB[5]    D14                 # PIN 28
+set_io DB[4]    E12                 # PIN 29
+set_io DB[3]    F12                 # PIN 30
+set_io DB[2]    F14                 # PIN 31
+set_io DB[1]    G12                 # PIN 32
+set_io DB[0]    H11                 # PIN 33
+set_io RES_n    H12                 # PIN 34
+set_io RS[3]    K14                 # PIN 35
+set_io RS[2]    J11                 # PIN 36
+set_io RS[1]    L14                 # PIN 37
+set_io RS[0]    J12                 # PIN 38
+set_io -pullup yes SP     K12       # PIN 39
+set_io -pullup yes CNT    G11       # PIN 40

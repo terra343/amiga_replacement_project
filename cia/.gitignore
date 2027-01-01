@@ -1,0 +1,4 @@
+build/
+# netlists taken from the layout stay local
+/decap/*.txt
+/decap/*.v

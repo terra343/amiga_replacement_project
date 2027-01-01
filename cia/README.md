@@ -1,24 +1,24 @@
-# CIA 8520 implementation
+# CIA
+The CIA (MOS 8520) gives the Amiga its ports, timers, clock and serial lines: two of them read the keyboard, the joystick buttons and the disk drives, drive the parallel port, and time most things that are not video.
 
-Original Verilog implementation was done by Niklas Ekström (https://github.com/niklasekstrom/cia-verilog).
-Cross checked with the CIA dissection (http://forum.6502.org/viewtopic.php?f=4&t=7368)
-This implementation playground is available at (https://www.edaplayground.com/x/aYYC)
+# Status
+Complete, and equal to the 8520R4 in simulation, transistor for transistor. **Not yet run on hardware.**
 
-It has been reimplemented to offer the following features:
-- separate modules to split core logic from I/O buffering (tri-state handling).
-- dual-edge sensitive design (the CIA internally generates two non-overlapping clock phases).
-- optional extensions (disabled by default, enabled via spare register to preserve compatibility).
+It is written in SystemVerilog for the iCE40HX8K and uses 11% of it. It is built with free software only: [Yosys](https://github.com/YosysHQ/yosys), [nextpnr](https://github.com/YosysHQ/nextpnr) and [IceStorm](https://github.com/YosysHQ/icestorm), and for the tests [Verilator](https://www.veripool.org/verilator/) and [Icarus Verilog](https://github.com/steveicarus/iverilog). `make` builds the bitstream, `make test` runs the tests.
 
-The implementation is split across several modules to improve readability, verification, and maintainability. Further work will make the design more FPGA-friendly (e.g. use of a single internal FPGA clock with clock-enable signals instead of relying directly on phi2).
+[`src/cia.sv`](src/cia.sv) is the chip without its pins. It needs one clock of 20 MHz or more, with any phase to E, and runs in any FPGA.
 
-The following modules are available:
-- [cia8520_top.v](cia8520_top.v) : CIA 8520 wrapper. This module is the verilog representation of the real chip pins including tri-state ones. It still requires external pull-ups (or equivalent FPGA I/O constraints).
-- [cia8520.v](cia8520.v) : CIA Implementation top module. It is responsible for visible register reads and writes as well as CNT/SP synchronization. 
-- [cia_decoder.v](cia_decoder.v) : Purely combinational address decoder. Selects the target register and routes enables to the appropriate submodule.
-- [cia_handshake.v](cia_handshake.v) : Implements flag interrupt pulse and PC pulse following PRB
-- [cia_interrupts.v](cia_interrupts.v) : Retrieve interrupts from submodules and generate interrupt register value 
-- [cia_serial.v](cia_serial.v) : Perform serial transfers. synchronization of CNT/SP is handled by CIA top module (not the wrapper). In input the data is made available and is transferred by the top module to the SDR register. In output, the top module signals the serial module that new data is available to be transferred. This module differs in implementation with the real CIA (real CIA uses counter for bits in/out, this version uses a stop bit in the shift register).
-- [cia_timer.v](cia_timer.v) : Timer implementation. The top module handle additional timer mechanics (autostart/autoload when writing TAHI, forceload strobe, etc...) as well as latch register
-- [cia_tod.v](cia_tod.v) : TOD latch implementation. Top module is responsible to maintain TOD counter and ALRM. This submodule only handles strobe and ALRM comparison.
+# Board
+The pins are those of our 40-pin base design v0.7, option C "CIA". It has a 100 MHz oscillator on ball P7. Drawing and Gerbers are in the git history: `git show 7cbb997:amiga40dip/AmigaDIP40s.pdf`.
 
-A test bench is provided to validate most of the features.
+- Pins 1 and 20 are ground and 5 V.
+- Many free balls of the FPGA are tied to ground on that board. Do not drive a pin that is not in [`cia.pcf`](constraints/cia.pcf).
+- Outputs reach 3.3 V, the pull-ups inside the FPGA are weaker than those of the 8520.
+
+# Documentation
+- [How it works](docs/DESIGN.md): the cycle, and what the chip does when software is fast
+- [How it is tested](docs/TESTING.md)
+- [What the layout showed](decap/README.md)
+- [Specification](Specifications%20CIA.pdf) by Commodore, and a [schematic](MOS_8520r4_cia_schematic.png) of the 8520R4 from [6502.org](http://forum.6502.org/viewtopic.php?f=4&t=7368)
+
+The older design, by Rodolphe de Saint Léger and based on [cia-verilog](https://github.com/niklasekstrom/cia-verilog) by Niklas Ekström, is in the git history up to commit `09e5159`. Nothing of it is used here. Thanks to both, and to the people at 6502.org.

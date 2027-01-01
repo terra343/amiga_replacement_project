@@ -1,5 +1,7 @@
 # License: cia
 
-The 8520 is by Rodolphe de Saint Léger, based on [cia-verilog](https://github.com/niklasekstrom/cia-verilog) by Niklas Ekström. Neither states a license. The rights are theirs, and we claim none.
+(c) 2027 Renee Cousins, The Buffee Project
 
-The schematic and the specification are the work of others.
+[Creative Commons Attribution-NonCommercial 4.0 International](../LICENSES/CC-BY-NC-4.0.md) (CC BY-NC 4.0, <https://creativecommons.org/licenses/by-nc/4.0/>). No warranty.
+
+Not covered: the schematic of the 8520 and the specification, which are the work of others.
