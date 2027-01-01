@@ -1,0 +1,12 @@
+src/paula_pkg.sv
+src/set_clear.sv
+src/interrupts.sv
+src/dma_request.sv
+src/audio_channel.sv
+src/uart_tx.sv
+src/uart_rx.sv
+src/pots.sv
+src/disk_clock.sv
+src/disk_write.sv
+src/disk.sv
+src/paula.sv

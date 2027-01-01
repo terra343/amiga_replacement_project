@@ -138,7 +138,8 @@ module top_tb;
     check("TALO after a reset", 4, 8'hFF);
 
     $display("top: %0d checks, %0d errors", checks, errors);
-    $finish(errors != 0);
+    if (errors != 0) $fatal(1, "pin test failed");
+    $finish;
   end
 
 endmodule

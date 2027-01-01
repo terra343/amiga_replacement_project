@@ -1,0 +1,58 @@
+# Pins of the 8364 on the 48-pin base design (amiga48dip, v0.6)
+#
+# Pins 30 and 31 must not be connected to the FPGA on this board: the buffers drive them with 5 V.
+
+set_io DB[8]     P8         # PIN 1
+set_io DB[7]     M7         # PIN 2
+set_io DB[6]     L8         # PIN 3
+set_io DB[5]     P5         # PIN 4
+set_io DB[4]     M6         # PIN 5
+set_io DB[3]     P4         # PIN 6
+set_io DB[2]     L6         # PIN 7
+                            # PIN 8  GND
+set_io DB[1]     M3         # PIN 9
+set_io DB[0]     P2         # PIN 10
+set_io RES_n     M4         # PIN 11
+set_io DMAL      L4         # PIN 12
+set_io IPL_n[0]  A1         # PIN 13
+set_io IPL_n[1]  A2         # PIN 14
+set_io IPL_n[2]  A3         # PIN 15
+set_io INT2_n    C4         # PIN 16
+set_io INT3_n    A4         # PIN 17
+set_io INT6_n    C5         # PIN 18
+set_io RGA[8]    A5         # PIN 19
+set_io RGA[7]    C6         # PIN 20
+set_io RGA[6]    A6         # PIN 21
+set_io RGA[5]    C7         # PIN 22
+set_io RGA[4]    A7         # PIN 23
+set_io RGA[3]    C9         # PIN 24
+set_io RGA[2]    A10        # PIN 25
+set_io RGA[1]    C10        # PIN 26
+                            # PIN 27 5V
+set_io CCK       C11        # PIN 28
+set_io CCKQ      A12        # PIN 29
+                            # PIN 30 AUDB, right: from buffer U8, ball C12 cut off
+                            # PIN 31 AUDA, left: from buffer U7, ball B14 cut off
+set_io POT[0]    D12        # PIN 32
+set_io POT[1]    C14        # PIN 33
+                            # PIN 34 GND, analogue
+set_io POT[2]    E12        # PIN 35
+set_io POT[3]    F12        # PIN 36
+set_io DKRD_n    F14        # PIN 37
+set_io DKWD_n    G12        # PIN 38
+set_io DKWE      H11        # PIN 39
+set_io TXD       H12        # PIN 40
+set_io RXD       K14        # PIN 41
+set_io DB[15]    J11        # PIN 42
+set_io DB[14]    L14        # PIN 43
+set_io DB[13]    J12        # PIN 44
+set_io DB[12]    K12        # PIN 45
+set_io DB[11]    G11        # PIN 46
+set_io DB[10]    M9         # PIN 47
+set_io DB[9]     P9         # PIN 48
+
+# Sound, to the 74AHCT1G125 buffers
+set_io AUDL      D11
+set_io AUDL_EN_n D10        # U7
+set_io AUDR      E11
+set_io AUDR_EN_n F11        # U8

@@ -10,7 +10,7 @@ Every folder has its own license. The aim is one license, CC BY-NC 4.0, for all 
 | [misc](misc/LICENSE.md) | CC BY-NC 4.0 | |
 | [gary](gary/LICENSE.md) | CC BY-NC 4.0 | not the schematic and the specification |
 | [agnus](agnus/LICENSE.md) | CC BY-NC 4.0 | `tf` and `ice` differ |
-| [paula](paula/LICENSE.md) | GPL 3 or later | `Better_Audio.v`: CC BY-NC 4.0 |
+| [paula](paula/LICENSE.md) | CC BY-NC 4.0 | not the schematic and the specification |
 | [cia](cia/LICENSE.md) | CC BY-NC 4.0 | not the schematic and the specification |
 | [other](other/LICENSE.md) | none stated | by others |
 
