@@ -15,7 +15,8 @@
 //
 // What does not make a whole clock, 16 to a clock, is carried over to the next
 // cycle. Nothing is lost that way, also if the volume has a channel on for
-// one cycle in 64, and what is left of the steps lies above 200 kHz.
+// one cycle in 64. At full volume what is left of the steps lies above 200 kHz,
+// for the others see docs/DESIGN.md.
 
 module dac (
     input  logic       clk,

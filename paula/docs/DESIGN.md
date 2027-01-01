@@ -92,7 +92,22 @@ right     channel 1               channel 2              |
 -32       ______- - - - - - - - - - - - - - - - - - - - -|        - is not driven
 ```
 
-A sample of 128 drives for 8 clocks, 16 per clock. The rest is carried over, so the average over 16 cycles is exact, and no step is slower than 220 kHz. The filters of the Amiga remove that.
+A sample of 128 drives for 8 clocks, 16 per clock. The rest is carried over to the next cycle, so nothing is lost. There are two things switching, one inside the other:
+
+| | rate | who |
+|---|---|---|
+| volume, on for 0 to 64 cycles | 55 kHz | the chip, and we |
+| sample, 0 to 8 clocks in each of these cycles | 3.5 MHz | only we; current in the chip |
+
+At volume 64 the remainder repeats after 16 cycles or sooner, above 220 kHz. Below that it also waits while the volume has the channel off, which brings some of it into the range of hearing. Calculated, against one channel at full scale:
+
+| Added by the FPGA | |
+|---|---|
+| noise up to 4.4 kHz, where the filter of the A500 starts | -81 dB or less |
+| noise up to 20 kHz | -62 dB or less |
+| worst single tone, a steady sample at volume 5 | -59 dB at 17 kHz |
+
+The 8 bits of a sample alone are good for -50 dB.
 
 ## Disk
 ```
