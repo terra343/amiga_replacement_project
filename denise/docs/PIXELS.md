@@ -103,6 +103,9 @@ in `sim/demo_tb.sv` does it. Sprites work the same way, with their own 16 entrie
 
 The "last pixel" is what S gave in the cell before. A sprite in front does not change it.
 
+In hires, planes 5 and 6 do not shift and only every other pixel goes through HAM. That is still good for
+[true colour](../demos/hires_ham/README.md).
+
 ## Genlock
 
 ZD is 1 where the external picture should be seen:

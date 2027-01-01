@@ -4,6 +4,7 @@
 #   make test       lint, stress test against stored signatures, demo picture (under a minute)
 #   make netlist-test  compare with the transistor netlist (needs its stored logs, see docs/TESTING.md)
 #   make prog       write denise.bin to the flash of the board on the FT4232H
+#   make hires-ham  a demo: simulated pictures and a floppy for a real Amiga
 #   make release    copy build/denise.bin to denise.bin, the one kept in git
 
 CORE    := $(shell cat src/denise.f)
@@ -66,8 +67,18 @@ TRACE ?= test-output/spralign_plus_replay.tsv
 replay: $(B)/replay_tb/run
 	$< +trace=$(TRACE) +height=285 +out=$(B)/replay.ppm
 
+# ---- true colour from half of a HAM mode, see demos/hires_ham. Python needs numpy and Pillow.
+PYTHON ?= python3
+HAM    := $(B)/hires_ham
+hires-ham: $(B)/replay_tb/run
+	@mkdir -p $(HAM)
+	for m in green rotate; do $(PYTHON) demos/hires_ham/make.py $$m $(HAM)/$$m $(PICTURE) && \
+	  $< +trace=$(HAM)/$$m.trace +height=262 +out=$(HAM)/$$m.ppm > /dev/null || exit 1; done
+	$(PYTHON) demos/hires_ham/check.py $(HAM)/green $(HAM)/rotate
+	$(PYTHON) demos/hires_ham/make_disk.py $(HAM)/green.data $(HAM)/rotate.data $(HAM)/hires_ham.adf
+
 clean:
 	rm -rf $(B)
 
-.PHONY: all release prog test lint stress golden demo netlist-test replay clean
+.PHONY: all release prog test lint stress golden demo netlist-test replay hires-ham clean
 .SECONDARY:
