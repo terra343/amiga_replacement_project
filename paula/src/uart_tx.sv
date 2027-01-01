@@ -23,20 +23,20 @@ module uart_tx (
   logic [14:0] divider = '0;
   logic        empty, bit_end, go, load;
 
-  assign buffer_now = write ? data : buffer;
+  assign buffer_now = write ? data : reset ? '0 : buffer;
   assign empty      = shifter == '0;
   assign bit_end    = divider == '0;
   assign go         = bit_end && !(empty && !full);
   assign load       = reset || (go && empty);
 
   always_ff @(posedge clk) if (tick) begin
-    buffer <= reset ? '0 : buffer_now;
+    buffer <= buffer_now;
     full   <= (write || full) && !load;              // a write in the cycle of the load is sent at once
 
     if (go || reset)   divider <= period;
     else if (!bit_end) divider <= divider - 15'd1;
 
-    if (load)    {shifter, line} <= reset ? {16'd0, 1'b1} : {buffer_now, 1'b0};
+    if (load)    {shifter, line} <= {buffer_now, reset};
     else if (go) {shifter, line} <= {1'b0, shifter};
 
     free_q <= !full;

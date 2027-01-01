@@ -14,7 +14,12 @@
 `timescale 1ns / 100ps
 
 // 16 clocks in a CCK, with some jitter
-module SB_PLL40_CORE #(parameter FEEDBACK_PATH = "SIMPLE", parameter [3:0] DIVR = 0, parameter [6:0] DIVF = 0,
+`ifdef NETLIST
+  `define PLL PLL_MODEL                             // the cell library has one that does nothing
+`else
+  `define PLL SB_PLL40_CORE
+`endif
+module `PLL #(parameter FEEDBACK_PATH = "SIMPLE", parameter [3:0] DIVR = 0, parameter [6:0] DIVF = 0,
     parameter [2:0] DIVQ = 0, parameter [2:0] FILTER_RANGE = 0)
    (input REFERENCECLK, output PLLOUTGLOBAL, input RESETB, input BYPASS);
   reg     c = 0;

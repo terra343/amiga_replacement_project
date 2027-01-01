@@ -38,11 +38,14 @@ prog: build/paula.bin
 LINT := -Wno-PROCASSINIT -Wno-UNUSEDSIGNAL
 SIM   = verilator --cc --exe --build -j 4 -O3 -Wno-fatal --top-module paula -CFLAGS "-std=c++17 -O3 -w $(2)" \
         --Mdir build/$(1) -o $(1)
+# The pins with the clock in five places against CCK, 17.6 ns is once around
+PHASES = for p in 0 44 88 132 170; do vvp -n $(1) +pll=$$p > $(1).$$p & done; wait; \
+         cat $(1).[0-9]* | grep -v finish; test `cat $(1).[0-9]* | grep -c ", 0 errors"` = 5
 CELLS = $(shell yosys-config --datdir)/ice40/cells_sim.v
 
 test: lint build/tests/tests build/top_tb.vvp
 	build/tests/tests
-	vvp -n build/top_tb.vvp
+	$(call PHASES,build/top_tb.vvp)
 
 lint:
 	verilator --lint-only -Wall $(LINT) -f src/paula.f --top-module paula
@@ -58,7 +61,7 @@ build/top_tb.vvp: $(FPGA) sim/top_tb.sv
 # ---- the same after synthesis
 test-syn: build/tests_syn/tests_syn build/top_syn.vvp
 	build/tests_syn/tests_syn
-	vvp -n build/top_syn.vvp
+	$(call PHASES,build/top_syn.vvp)
 
 build/core_syn.v: $(CORE)
 	@mkdir -p build
@@ -68,7 +71,8 @@ build/tests_syn/tests_syn: build/core_syn.v sim/tests.cpp sim/device.h sim/fpga.
 	$(call SIM,tests_syn) -Wno-lint -DNO_ICE40_DEFAULT_ASSIGNMENTS $< $(CELLS) $(CURDIR)/sim/tests.cpp > build/tests_syn.log
 
 build/top_syn.vvp: build/paula.json sim/top_tb.sv
-	iverilog -g2012 -DNO_ICE40_DEFAULT_ASSIGNMENTS -DNETLIST -o $@ build/top_syn.v $(CELLS) sim/top_tb.sv
+	sed 's/SB_PLL40_CORE/PLL_MODEL/' build/top_syn.v > build/top_syn_pll.v
+	iverilog -g2012 -DNO_ICE40_DEFAULT_ASSIGNMENTS -DNETLIST -o $@ build/top_syn_pll.v $(CELLS) sim/top_tb.sv
 
 # ---- against the chip. "No settle" at power-up is an oscillator without a clock yet.
 SHORT := $(foreach n,1 2 3 4 5 6 7 8,build/run/$(n).50000)

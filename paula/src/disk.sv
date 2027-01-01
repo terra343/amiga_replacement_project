@@ -148,7 +148,7 @@ module disk (
   always_ff @(posedge clk) if (tick) begin
     place  <= line ? '0 : place[3] ? place : place + 4'd1;
     slot_0 <= slot && place[0] && place[2:1] != 2'd0 && !writing && !line;
-    slot_1 <= slot_0;
+    slot_1 <= slot_0 && !line;
     slot_2 <= slot_1;
   end
   assign drive = slot_2;

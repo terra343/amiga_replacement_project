@@ -4,8 +4,9 @@
 // Once per line Paula tells Agnus what to fetch in the next slots: 14 bits on
 // the DMAL pin, one per CCK, right after the strobe that starts the line.
 //
-//   disk         3 pairs: 00 no, 11 read from memory for writing ... see disk_dma.sv
-//   audio 0..3   1 a word is needed, 1 start over at the location register
+//   disk         3 pairs: writing, then 1 if a word can be moved
+//   audio 0..3   a pair each: 1 to start over at the location register, 1 if a
+//                word is needed
 //
 // A request that comes while the last ones go out waits for the next line.
 

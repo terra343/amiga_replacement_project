@@ -35,7 +35,8 @@ module uart_rx (
   logic [10:0] shifter = '1;                          // stop, 9 data bits, start
   logic [14:0] divider = '0;
   logic        waiting, start, sample, clear_q = 1'b0;
-  assign waiting = &shifter[9:0] && (shifter[10] || !nine_bits);
+  // Bit 0 does not count: the next start bit can come while the last word is taken out
+  assign waiting = &shifter[9:1] && (shifter[10] || !nine_bits);
   assign start   = waiting && line && !filtered;
   assign sample  = divider == '0;
   assign irq     = !shifter[0];

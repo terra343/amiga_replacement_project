@@ -160,7 +160,7 @@ int main(int argc, char **argv) {
 
   for (cycle = -WARM_UP; cycle < cycles; cycle++) {
     bool warm = cycle < -20;
-    if (cycle >= 0 && !reset && chance(1) && chance(100)) { reset = 20 + upto(20); resets++; }
+    if (cycle >= 0 && !reset && chance(1) && chance(atoi(argv[2]) % 4 ? 100 : 1000)) { reset = 11 + upto(30); resets++; }
     bool res_n = cycle >= -WARM_UP + 20 && reset <= 10;
     if (reset) reset--;
     if (!mood.left--) mood.next();
