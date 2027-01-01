@@ -13,7 +13,7 @@ The pins are those of our [48-pin base design](../amiga48dip), v0.6, with these 
 
 - Pin 27 is 5 V, pins 8 and 34 are ground.
 - Sound goes through the buffers U7 (left, pin 31) and U8 (right, pin 30). The traces from these two pins to the FPGA, balls B14 and C12, have to be cut: the buffers put 5 V on them.
-- The enables of both buffers need pull-ups, so that they stay off until the FPGA has started.
+- The enables of both buffers should have pull-ups, so that they stay off until the FPGA has started.
 
 What only a board can tell:
 - **The clock.** It is made from CCK and CCKQ together, and the result is below the 10 MHz that the PLL of the iCE40 asks for. Our Denise runs on the same frequency, but gets it from one pin.
