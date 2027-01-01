@@ -82,7 +82,7 @@ DMA       asked for
 - After the last word its low byte stays on the pin. Only volume 0 ends it.
 
 ### Out of the chip
-The chip has current sources, one to 5 V and one to ground per channel, and an open pin for 0. An FPGA cannot do that. On our board each sound pin has a buffer that can drive 5 V, drive 0 V or let go:
+The chip pulls the pin towards 5 V or ground, as hard as the sample is large, and lets go of it for 0 ([details](../decap/README.md#sound-converters)). An FPGA cannot do that. On our board each sound pin has a buffer that can drive 5 V, drive 0 V or let go:
 
 ```
 step      0                       8                      | 0

@@ -70,8 +70,8 @@ private:
     return false;
   }
 
-  // The converters: current sources to VDD and to ground, each with a transistor to the pin whose
-  // width says what it is worth.
+  // The converters: a switch per bit, and behind it the transistor that sets the current (README.md).
+  // The switches are as wide as their bit is worth. Only that number is used here.
   struct Leg { int t, weight; };
   vector<Leg> legs[4];
 

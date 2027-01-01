@@ -3,9 +3,9 @@
 //
 // One sound pin, for two channels.
 //
-// The original has a current source to 5 V and one to ground for each channel,
-// and lets go of the pin for a sample of 0. Here a tri-state buffer on the board
-// does the same with time instead of current: each channel has half of a CCK,
+// The original pulls the pin to 5 V or to ground, with a current that follows the
+// sample, and lets go of it for 0. Here a tri-state buffer on the board does the
+// same with time instead of current: each channel has half of a CCK,
 // 8 clocks, and drives the pin for a part of it.
 //
 //   step  |0 . . . . . . . 8 . . . . . . . |0
