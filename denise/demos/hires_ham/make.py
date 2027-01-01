@@ -23,7 +23,7 @@ import numpy as np
 V0, LINES = 0x2C, 256
 R, G, B = 0, 1, 2
 HAM_CODE = {R: 0b10, G: 0b11, B: 0b01}                        # planes 6 and 5
-BPLCON0, BPL1DAT, BPL5DAT, BPL6DAT, COLOR = 0x100, 0x110, 0x118, 0x11A, 0x180
+BPLCON0, BPL1DAT, BPL5DAT, BPL6DAT, SPR0CTL, COLOR = 0x100, 0x110, 0x118, 0x11A, 0x142, 0x180
 LOAD, SHOW = 0xEA00, 0xCA00                                   # hires, HAM, colour, and 6 or 4 planes
 GAMMA = 2.2
 
@@ -156,6 +156,7 @@ def copper(order, pals, width):
     L = [(0x08E, V0 << 8 | left), (0x090, (V0 + LINES & 0xFF) << 8 | right & 0xFF), (0x092, start), (0x094, stop),
          (0x102, 0), (0x104, 0x24), (0x108, modulo), (0x10A, modulo)]
     for p in range(4): L += [(0x0E0 + 4 * p, ('hi', p)), (0x0E2 + 4 * p, ('lo', p))]
+    L += [(SPR0CTL + 8 * i, 0) for i in range(8)]                 # a sprite armed by accident lasts one frame
     L += [(BPLCON0, LOAD)]
     code = HAM_CODE[order[0]]
     L += [(BPL5DAT, 0xFFFF * (code & 1)), (BPL6DAT, 0xFFFF * (code >> 1)), (BPL1DAT, 0)]

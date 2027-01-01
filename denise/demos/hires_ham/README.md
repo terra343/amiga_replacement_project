@@ -47,5 +47,6 @@ Red and blue get a little smoother, but green, which the eye sees best, gets thr
 ## How sure is it
 - Every pixel of both pictures came out of `denise.sv` as planned.
 - Agnus and the Copper are a model in [`make.py`](make.py). It gives the Copper every even cycle outside of the fetch, but not $E0 and $E2.
-- The boot block ran in a 68000 emulator. The floppy has not been in an Amiga yet, neither with our Denise nor with an 8373.
+- The floppy runs on an Amiga with our Denise, 2027-01-01, and the first picture looks as simulated. Not tried with an 8373 yet.
+- In that first run a sprite stood in the picture as black lines from top to bottom. The demo uses none: something had armed it after the boot block switched all eight off. Why is not known. Now the Copper switches them off in every frame.
 - It needs RGB. Composite video cannot carry stripes this fine as colours.
