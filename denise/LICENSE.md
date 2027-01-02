@@ -1,6 +1,6 @@
 # License: denise
 
-(c) 2025, 2026 Renee Cousins, The Buffee Project
+(c) 2025 to 2027 Renee Cousins, The Buffee Project
 
 [Creative Commons Attribution-NonCommercial 4.0 International](../LICENSES/CC-BY-NC-4.0.md) (CC BY-NC 4.0, <https://creativecommons.org/licenses/by-nc/4.0/>). No warranty.
 
